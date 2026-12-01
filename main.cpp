@@ -4,6 +4,7 @@
 #include "FpsControll.h"
 #include "Block.h"
 #include "Player.h"
+#include "AnimationManager.h"
 #include <cmath>
 
 //Windowsアプリの開始地点
@@ -68,27 +69,21 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //ライト計算を無効にする
     SetUseLighting(FALSE);
 
-    //モデル
-    player.LoadModel(
-        "Assets/Player/T-Pose.mv1"
-    );
+    ////モデル
+    //player.LoadModel(
+    //    "Assets/Player/T-Pose.mv1"
+    //);
 
-    //アイドル状態モデル
-    int idleAnim =
-        MV1LoadModel(
-            "Assets/Player/idle.mv1"
-        );
+    AnimationManager anim;
 
-    int idleAttach =
-        MV1AttachAnim(
-            player.GetModelHandle(),
-            0,
-            idleAnim,
-            FALSE
-        );
+    //アニメーション初期化
+    anim.Initialize();
 
-    //時間リセット
-    float animTime = 0.0f;
+    ////アイドル状態の時
+    //anim.SetAnimation(0);
+
+    ////移動してるとき
+    //anim.SetAnimation(1);
 
     //==========================================
     //メインループ
@@ -152,20 +147,30 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             blocks[i].Draw();
         }
 
-        //プレイヤー
-        player.Draw();
+        //モデル関連
+        int currentModel =
+            anim.GetCurrentModel();
 
-        //--------------------------------------
-        //モデル読み込み？
-        //--------------------------------------
-        animTime += 0.1f;
-
-        MV1SetAttachAnimTime(
-            player.GetModelHandle(),
-            idleAttach,
-            animTime
+        MV1SetPosition(
+            currentModel,
+            player.modelPos
         );
 
+        MV1SetRotationXYZ(
+            currentModel,
+            VGet(
+                0,
+                player.playerAngle + DX_PI_F,
+                0
+            )
+        );
+
+        MV1DrawModel(
+            currentModel
+        );
+        //プレイヤー
+        //player.Draw();
+        // 
         //--------------------------------------
         //キー入力と移動
         //--------------------------------------
@@ -224,6 +229,19 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
         float moveDirZ =
             player.pos.z - oldPos.z;
+
+        //モデルの読み込み？
+        if (
+            fabsf(moveDirX) > 0.01f ||
+            fabsf(moveDirZ) > 0.01f
+            )
+        {
+            anim.SetAnimation(1);
+        }
+        else
+        {
+            anim.SetAnimation(0);
+        }
 
         if (
             fabsf(moveDirX) > 0.01f ||
