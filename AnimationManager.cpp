@@ -10,15 +10,9 @@ void AnimationManager::Initialize()
 
     modelHandle[1] =
         MV1LoadModel(
-            "Assets/Player/running.mv1"
+            "Assets/Player/run.mv1"
         );
-
-    printfDx(
-        "idle=%d run=%d\n",
-        modelHandle[0],
-        modelHandle[1]
-    );
-};
+}
 
 
 

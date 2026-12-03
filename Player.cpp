@@ -400,3 +400,42 @@ int Player::GetModelHandle() const
 {
     return modelHandle;
 }
+
+//モデルのセット
+void Player::SetAnimation(int animModel)
+{
+    if (attachIndex != -1)
+    {
+        MV1DetachAnim(
+            modelHandle,
+            attachIndex
+        );
+    }
+
+    attachIndex =
+        MV1AttachAnim(
+            modelHandle,
+            0,
+            animModel,
+            FALSE
+        );
+
+    animTime = 0.0f;
+}
+
+//モデルのアップデート
+void Player::UpdateAnimation()
+{
+    if (attachIndex == -1)
+    {
+        return;
+    }
+
+    animTime += 0.5f;
+
+    MV1SetAttachAnimTime(
+        modelHandle,
+        attachIndex,
+        animTime
+    );
+}

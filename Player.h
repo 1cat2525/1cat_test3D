@@ -94,4 +94,10 @@ public:
 
     //ƒ‚ƒfƒ‹“Ç‚İ‚İH
     int GetModelHandle() const;
+
+    int attachIndex = -1;
+    float animTime = 0.0f;
+
+    void SetAnimation(int animModel);
+    void UpdateAnimation();
 };

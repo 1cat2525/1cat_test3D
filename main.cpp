@@ -69,15 +69,27 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //ライト計算を無効にする
     SetUseLighting(FALSE);
 
-    ////モデル
-    //player.LoadModel(
-    //    "Assets/Player/T-Pose.mv1"
-    //);
+    //Tポーズ　モデル
+    player.LoadModel(
+        "Assets/Player/T-Pose.mv1"
+    );
 
     AnimationManager anim;
 
     //アニメーション初期化
     anim.Initialize();
+
+    //アイドルモデル
+    int idleAnim =
+        MV1LoadModel(
+            "Assets/Player/idle.mv1"
+        );
+
+    //ランモデル
+    int runAnim =
+        MV1LoadModel(
+            "Assets/Player/run.mv1"
+        );
 
     ////アイドル状態の時
     //anim.SetAnimation(0);
