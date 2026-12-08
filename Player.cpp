@@ -401,9 +401,16 @@ int Player::GetModelHandle() const
     return modelHandle;
 }
 
-//モデルのセット
+//モデルのアニメーションセット
 void Player::SetAnimation(int animModel)
 {
+    if (currentAnim == animModel)
+    {
+        return;
+    }
+
+    currentAnim = animModel;
+
     if (attachIndex != -1)
     {
         MV1DetachAnim(
@@ -421,6 +428,29 @@ void Player::SetAnimation(int animModel)
         );
 
     animTime = 0.0f;
+
+    printfDx(
+        "attach = %d\n",
+        attachIndex
+    );
+
+    printfDx(
+        "animModel=%d\n",
+        animModel
+    );
+
+    printfDx(
+        "AnimNum=%d\n",
+        MV1GetAnimNum(animModel)
+    );
+
+    printfDx(
+        "AttachTotalTime=%f\n",
+        MV1GetAttachAnimTotalTime(
+            modelHandle,
+            attachIndex
+        )
+    );
 }
 
 //モデルのアップデート
@@ -432,6 +462,11 @@ void Player::UpdateAnimation()
     }
 
     animTime += 0.5f;
+
+    /*printfDx(
+        "animTime=%.2f\n",
+        animTime
+    );*/
 
     MV1SetAttachAnimTime(
         modelHandle,

@@ -100,4 +100,6 @@ public:
 
     void SetAnimation(int animModel);
     void UpdateAnimation();
+
+    int currentAnim = -1;
 };

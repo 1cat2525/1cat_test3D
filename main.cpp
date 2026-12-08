@@ -69,15 +69,15 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //ライト計算を無効にする
     SetUseLighting(FALSE);
 
-    //Tポーズ　モデル
-    player.LoadModel(
-        "Assets/Player/T-Pose.mv1"
-    );
-
     AnimationManager anim;
 
     //アニメーション初期化
     anim.Initialize();
+
+    //Tポーズ　モデル
+    player.LoadModel(
+        "Assets/Player/T-Pose.mv1"
+    );
 
     //アイドルモデル
     int idleAnim =
@@ -90,6 +90,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         MV1LoadModel(
             "Assets/Player/run.mv1"
         );
+
+    player.SetAnimation(
+        idleAnim
+    );
 
     ////アイドル状態の時
     //anim.SetAnimation(0);
@@ -159,6 +163,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             blocks[i].Draw();
         }
 
+        /*
         //モデル関連
         int currentModel =
             anim.GetCurrentModel();
@@ -180,9 +185,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         MV1DrawModel(
             currentModel
         );
-        //プレイヤー
-        //player.Draw();
-        // 
+        */
+
+
         //--------------------------------------
         //キー入力と移動
         //--------------------------------------
@@ -242,6 +247,24 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         float moveDirZ =
             player.pos.z - oldPos.z;
 
+        //Run切り替え
+        if (
+            fabsf(moveDirX) > 0.01f ||
+            fabsf(moveDirZ) > 0.01f
+            )
+        {
+            player.SetAnimation(
+                runAnim
+            );
+        }
+        else
+        {
+            player.SetAnimation(
+                idleAnim
+            );
+        }
+
+        /*
         //モデルの読み込み？
         if (
             fabsf(moveDirX) > 0.01f ||
@@ -254,6 +277,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         {
             anim.SetAnimation(0);
         }
+        */
 
         if (
             fabsf(moveDirX) > 0.01f ||
@@ -342,6 +366,12 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
         //体の向きかも
         player.UpdateRotation();
+
+        //アニメーション関連
+        player.UpdateAnimation();
+
+        //プレイヤー
+        player.Draw();
 
         //デバッグ、座標の表示とか
         DrawFormatString(
