@@ -22,10 +22,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         return -1;
     }
 
-    // Zバッファ使用
+    //Zバッファ使用
     SetUseZBuffer3D(TRUE);
 
-    // Zバッファ書き込み
+    //Zバッファ書き込み
     SetWriteZBuffer3D(TRUE);
 
     SetMouseDispFlag(FALSE);
@@ -91,9 +91,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             "Assets/Player/run.mv1"
         );
 
-    player.SetAnimation(
-        idleAnim
-    );
+    player.SetAnimation(idleAnim);
 
     ////アイドル状態の時
     //anim.SetAnimation(0);
@@ -247,6 +245,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         float moveDirZ =
             player.pos.z - oldPos.z;
 
+        /*
         //Run切り替え
         if (
             fabsf(moveDirX) > 0.01f ||
@@ -263,6 +262,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
                 idleAnim
             );
         }
+        */
 
         /*
         //モデルの読み込み？

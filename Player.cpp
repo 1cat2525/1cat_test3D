@@ -454,23 +454,41 @@ void Player::SetAnimation(int animModel)
 }
 
 //モデルのアップデート
+//アニメーションの再生時間を更新
 void Player::UpdateAnimation()
 {
+    //アニメーションが設定されていなければ終了
     if (attachIndex == -1)
     {
         return;
     }
 
+    //アニメーションの再生時間を進める
     animTime += 0.5f;
 
-    /*printfDx(
-        "animTime=%.2f\n",
-        animTime
-    );*/
+    //アニメーションの全体時間を取得
+    float totalTime =
+        MV1GetAttachAnimTotalTime(
+            modelHandle,
+            attachIndex
+        );
 
-    MV1SetAttachAnimTime(
+    //最後まで再生したら最初に戻す
+    if (totalTime > 0.0f && animTime >= totalTime)
+    {
+        animTime = 0.0f;
+    }
+
+    //アニメーションの再生時間をモデルに反映
+    int result = MV1SetAttachAnimTime(
         modelHandle,
         attachIndex,
         animTime
+    );
+
+    //処理が成功したか確認
+    printfDx(
+        "SetAnimTime result=%d\n",
+        result
     );
 }
