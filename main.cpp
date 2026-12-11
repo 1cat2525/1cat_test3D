@@ -374,7 +374,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         player.Draw();
 
         //デバッグ、座標の表示とか
-        DrawFormatString(
+        /*DrawFormatString(
             10,
             30,
             GetColor(255, 255, 255),
@@ -382,7 +382,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             player.pos.x,
             player.pos.y,
             player.pos.z
-        );
+        );*/
 
         DrawFormatString(
             10,

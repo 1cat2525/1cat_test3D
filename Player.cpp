@@ -419,17 +419,18 @@ void Player::SetAnimation(int animModel)
         );
     }
 
-    attachIndex =
-        MV1AttachAnim(
-            modelHandle,
-            0,
-            animModel,
-            FALSE
-        );
+    //T-Poseモデルに別モデルのアニメーションを取り付ける
+    attachIndex = MV1AttachAnim(
+        modelHandle, //T-Pose本体
+        0,           //アニメーション番号
+        animModel,   //IdleまたはRunのモデル
+        TRUE         //フレーム名を比較する
+    );
 
     animTime = 0.0f;
 
-    printfDx(
+    //デバッグたち
+    /*printfDx(
         "attach = %d\n",
         attachIndex
     );
@@ -450,6 +451,33 @@ void Player::SetAnimation(int animModel)
             modelHandle,
             attachIndex
         )
+    );*/
+
+    //T-Poseモデルのフレーム数
+    int playerFrameNum =
+        MV1GetFrameNum(modelHandle);
+
+    //アニメーションモデルのフレーム数
+    int animFrameNum =
+        MV1GetFrameNum(animModel);
+
+    //デバッグ表示
+    printfDx(
+        "PlayerFrame=%d AnimFrame=%d\n",
+        playerFrameNum,
+        animFrameNum
+    );
+
+    //T-Poseモデルのフレーム名
+    printfDx(
+        "PlayerFrame0=%s\n",
+        MV1GetFrameName(modelHandle, 0)
+    );
+
+    //Idleモデルのフレーム名
+    printfDx(
+        "AnimFrame0=%s\n",
+        MV1GetFrameName(animModel, 0)
     );
 }
 
@@ -487,8 +515,8 @@ void Player::UpdateAnimation()
     );
 
     //処理が成功したか確認
-    printfDx(
+    /*printfDx(
         "SetAnimTime result=%d\n",
         result
-    );
+    );*/
 }
