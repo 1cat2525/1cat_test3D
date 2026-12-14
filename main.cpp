@@ -93,6 +93,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
     player.SetAnimation(idleAnim);
 
+    player.SetAnimation(runAnim);
+
+
     ////アイドル状態の時
     //anim.SetAnimation(0);
 

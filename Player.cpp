@@ -1,23 +1,24 @@
-#include "Player.h"
+ï»¿#include "Player.h"
 #include <cmath>
+#include <cstdio>
 
 void Player::Initialize()
 {
     pos = VGet(0, 0, 0);
 }
 
-//ƒLƒ…[ƒu‚ÌˆÊ’u
+//ã‚­ãƒ¥ãƒ¼ãƒ–ã®ä½ç½®
 void Player::Draw()
 {
-    //“–‚½‚è”»’è‚Ì‰Â‹‰»
+    //å½“ãŸã‚Šåˆ¤å®šã®å¯è¦–åŒ–
     DrawCube3D(
-        //‰º
+        //ä¸‹
         VGet(
             pos.x - 50,
             pos.y - 50,
             pos.z - 50
         ),
-        //ã
+        //ä¸Š
         VGet(
             pos.x + 50,
             pos.y + 130,
@@ -28,7 +29,7 @@ void Player::Draw()
         FALSE
     );
 
-    //‚±‚±‚©‚ç‰ºƒ‚ƒfƒ‹
+    //ã“ã“ã‹ã‚‰ä¸‹ãƒ¢ãƒ‡ãƒ«
     MV1SetPosition(
         modelHandle,
         modelPos
@@ -38,7 +39,7 @@ void Player::Draw()
         modelHandle,
         VGet(
             0,
-            playerAngle + DX_PI_F,//DX_PI_F‚Í180‹‰ñ‚·‚Æ‚¢‚¤ˆÓ–¡
+            playerAngle + DX_PI_F,//DX_PI_Fã¯180Â°å›ã™ã¨ã„ã†æ„å‘³
             0
         )
     );
@@ -48,7 +49,7 @@ void Player::Draw()
     );
 }
 
-//ƒ‚ƒfƒ‹iƒvƒŒƒCƒ„[‚ÌˆÊ’uj
+//ãƒ¢ãƒ‡ãƒ«ï¼ˆãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä½ç½®ï¼‰
 void Player::UpdateModelPosition()
 {
     modelPos =
@@ -59,13 +60,13 @@ void Player::UpdateModelPosition()
         );
 }
 
-//ƒ‚ƒfƒ‹
+//ãƒ¢ãƒ‡ãƒ«
 void Player::LoadModel(const char* path)
 {
     modelHandle = MV1LoadModel(path);
 }
 
-//Œü‚«‚Ì’²®‚Ì‚â‚Â
+//å‘ãã®èª¿æ•´ã®ã‚„ã¤
 void Player::UpdateRotation()
 {
     float diff =
@@ -85,19 +86,19 @@ void Player::UpdateRotation()
     playerAngle += diff * 0.2f;
 }
 
-//ƒWƒƒƒ“ƒvü‚è
+//ã‚¸ãƒ£ãƒ³ãƒ—å‘¨ã‚Š
 void Player::UpdateJump()
 {
-    //ãŒü‚«‚Ì¨‚¢‚ÅˆÚ“®
+    //ä¸Šå‘ãã®å‹¢ã„ã§ç§»å‹•
     pos.y += jumpPower;
 
-    //d—Í
+    //é‡åŠ›
     if (onBlock == false)
     {
         jumpPower -= 0.5f;
     }
 
-    //’n–Ê
+    //åœ°é¢
     if (pos.y <= 0.0f)
     {
         pos.y = 0.0f;
@@ -108,7 +109,7 @@ void Player::UpdateJump()
     }
 }
 
-//WƒL[‘OˆÚ“®
+//Wã‚­ãƒ¼å‰ç§»å‹•
 void Player::MoveForward(
     float angleY,
     Block blocks[],
@@ -162,21 +163,21 @@ void Player::MoveForward(
     }
 }
 
-//SƒL[Œã‚ëˆÚ“®
+//Sã‚­ãƒ¼å¾Œã‚ç§»å‹•
 void Player::MoveBack(
     float angleY,
     Block blocks[],
     int blockNum
 )
 {
-    //XAZ‚ÌˆÚ“®—Ê
+    //Xã€Zã®ç§»å‹•é‡
     float moveX =
         sinf(angleY) * 5.0f;
 
     float moveZ =
         -cosf(angleY) * 5.0f;
 
-    //ˆÚ“®æ‚ÌxÀ•W‚ğ•Û‘¶
+    //ç§»å‹•å…ˆã®xåº§æ¨™ã‚’ä¿å­˜
     float oldX = pos.x;
 
     pos.x += moveX;
@@ -197,7 +198,7 @@ void Player::MoveBack(
         pos.x = oldX;
     }
 
-    //ˆÚ“®æ‚ÌzÀ•W‚ğ•Û‘¶
+    //ç§»å‹•å…ˆã®zåº§æ¨™ã‚’ä¿å­˜
     float oldZ = pos.z;
 
     pos.z += moveZ;
@@ -219,7 +220,7 @@ void Player::MoveBack(
     }
 }
 
-//AƒL[¶ˆÚ“®
+//Aã‚­ãƒ¼å·¦ç§»å‹•
 void Player::MoveLeft(
     float angleY,
     Block blocks[],
@@ -232,7 +233,7 @@ void Player::MoveLeft(
     float moveZ =
         -sinf(angleY) * 5.0f;
 
-    //ˆÚ“®æ‚ÌxÀ•W‚ğ•Û‘¶
+    //ç§»å‹•å…ˆã®xåº§æ¨™ã‚’ä¿å­˜
     float oldX = pos.x;
 
     pos.x += moveX;
@@ -253,7 +254,7 @@ void Player::MoveLeft(
         pos.x = oldX;
     }
 
-    //ˆÚ“®æ‚ÌzÀ•W‚ğ•Û‘¶
+    //ç§»å‹•å…ˆã®zåº§æ¨™ã‚’ä¿å­˜
     float oldZ = pos.z;
 
     pos.z += moveZ;
@@ -275,7 +276,7 @@ void Player::MoveLeft(
     }
 }
 
-//DƒL[‰EˆÚ“®
+//Dã‚­ãƒ¼å³ç§»å‹•
 void Player::MoveRight(
     float angleY,
     Block blocks[],
@@ -288,7 +289,7 @@ void Player::MoveRight(
     float moveZ =
         sinf(angleY) * 5.0f;
 
-    //ˆÚ“®æ‚ÌxÀ•W‚ğ•Û‘¶
+    //ç§»å‹•å…ˆã®xåº§æ¨™ã‚’ä¿å­˜
     float oldX = pos.x;
 
     pos.x += moveX;
@@ -309,7 +310,7 @@ void Player::MoveRight(
         pos.x = oldX;
     }
 
-    //ˆÚ“®æ‚ÌzÀ•W‚ğ•Û‘¶
+    //ç§»å‹•å…ˆã®zåº§æ¨™ã‚’ä¿å­˜
     float oldZ = pos.z;
 
     pos.z += moveZ;
@@ -331,7 +332,7 @@ void Player::MoveRight(
     }
 }
 
-//ƒWƒƒƒ“ƒv
+//ã‚¸ãƒ£ãƒ³ãƒ—
 void Player::Jump()
 {
     if (pos.y == 0.0f || onBlock)
@@ -342,7 +343,7 @@ void Player::Jump()
     }
 }
 
-//“Vˆä”»’è
+//å¤©äº•åˆ¤å®š
 void Player::CheckCeiling(
     Block blocks[],
     int blockNum,
@@ -358,16 +359,16 @@ void Player::CheckCeiling(
             )
             )
         {
-            //ƒuƒƒbƒN‚Ì‰º–Ê‚Ö‰Ÿ‚µ–ß‚·
+            //ãƒ–ãƒ­ãƒƒã‚¯ã®ä¸‹é¢ã¸æŠ¼ã—æˆ»ã™
             pos.y = blocks[i].minPos.y - 130;
 
-            //ã¸’â~
+            //ä¸Šæ˜‡åœæ­¢
             jumpPower = 0.0f;
         }
     }
 }
 
-//ƒuƒƒbƒN‚Ìã‚É—§‚Á‚Ä‚é”»’è
+//ãƒ–ãƒ­ãƒƒã‚¯ã®ä¸Šã«ç«‹ã£ã¦ã‚‹åˆ¤å®š
 void Player::CheckLanding(
     Block blocks[],
     int blockNum,
@@ -395,13 +396,13 @@ void Player::CheckLanding(
     }
 }
 
-//ƒ‚ƒfƒ‹“Ç‚İ‚İH
+//ãƒ¢ãƒ‡ãƒ«èª­ã¿è¾¼ã¿ï¼Ÿ
 int Player::GetModelHandle() const
 {
     return modelHandle;
 }
 
-//ƒ‚ƒfƒ‹‚ÌƒAƒjƒ[ƒVƒ‡ƒ“ƒZƒbƒg
+//ãƒ¢ãƒ‡ãƒ«ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚»ãƒƒãƒˆ
 void Player::SetAnimation(int animModel)
 {
     if (currentAnim == animModel)
@@ -419,17 +420,23 @@ void Player::SetAnimation(int animModel)
         );
     }
 
-    //T-Poseƒ‚ƒfƒ‹‚É•Êƒ‚ƒfƒ‹‚ÌƒAƒjƒ[ƒVƒ‡ƒ“‚ğæ‚è•t‚¯‚é
+    //T-Poseãƒ¢ãƒ‡ãƒ«ã«åˆ¥ãƒ¢ãƒ‡ãƒ«ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å–ã‚Šä»˜ã‘ã‚‹
     attachIndex = MV1AttachAnim(
-        modelHandle, //T-Pose–{‘Ì
-        0,           //ƒAƒjƒ[ƒVƒ‡ƒ“”Ô†
-        animModel,   //Idle‚Ü‚½‚ÍRun‚Ìƒ‚ƒfƒ‹
-        TRUE         //ƒtƒŒ[ƒ€–¼‚ğ”äŠr‚·‚é
+        modelHandle, //T-Poseæœ¬ä½“
+        0,           //ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç•ªå·
+        animModel,   //Idleã¾ãŸã¯Runã®ãƒ¢ãƒ‡ãƒ«
+        TRUE         //ãƒ•ãƒ¬ãƒ¼ãƒ åã‚’æ¯”è¼ƒã™ã‚‹
     );
+
+    char text2[256];
+    sprintf_s(text2, "AnimNum=%d TotalTime=%f\n",
+        MV1GetAnimNum(animModel),
+        MV1GetAttachAnimTotalTime(modelHandle, attachIndex));
+    OutputDebugStringA(text2);
 
     animTime = 0.0f;
 
-    //ƒfƒoƒbƒO‚½‚¿
+    //ãƒ‡ãƒãƒƒã‚°ãŸã¡
     /*printfDx(
         "attach = %d\n",
         attachIndex
@@ -453,70 +460,74 @@ void Player::SetAnimation(int animModel)
         )
     );*/
 
-    //T-Poseƒ‚ƒfƒ‹‚ÌƒtƒŒ[ƒ€”
+    //T-Poseãƒ¢ãƒ‡ãƒ«ã®ãƒ•ãƒ¬ãƒ¼ãƒ æ•°
     int playerFrameNum =
         MV1GetFrameNum(modelHandle);
 
-    //ƒAƒjƒ[ƒVƒ‡ƒ“ƒ‚ƒfƒ‹‚ÌƒtƒŒ[ƒ€”
+    //ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ¢ãƒ‡ãƒ«ã®ãƒ•ãƒ¬ãƒ¼ãƒ æ•°
     int animFrameNum =
         MV1GetFrameNum(animModel);
 
-    //ƒfƒoƒbƒO•\¦
-    printfDx(
-        "PlayerFrame=%d AnimFrame=%d\n",
-        playerFrameNum,
-        animFrameNum
-    );
+    //ãƒ‡ãƒãƒƒã‚°è¡¨ç¤ºï¼ˆVisual Studioã®å‡ºåŠ›ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«å‡ºã™ï¼‰
+    char text[256];
 
-    //T-Poseƒ‚ƒfƒ‹‚ÌƒtƒŒ[ƒ€–¼
-    printfDx(
-        "PlayerFrame0=%s\n",
-        MV1GetFrameName(modelHandle, 0)
-    );
+    sprintf_s(text, "attachIndex=%d\n", attachIndex);
+    OutputDebugStringA(text);
 
-    //Idleƒ‚ƒfƒ‹‚ÌƒtƒŒ[ƒ€–¼
-    printfDx(
-        "AnimFrame0=%s\n",
-        MV1GetFrameName(animModel, 0)
-    );
+    sprintf_s(text, "PlayerFrameNum=%d AnimFrameNum=%d\n", playerFrameNum, animFrameNum);
+    OutputDebugStringA(text);
+
+    //T-Poseãƒ¢ãƒ‡ãƒ«ã®ãƒ•ãƒ¬ãƒ¼ãƒ åã‚’å…¨éƒ¨å‡ºã™
+    OutputDebugStringA("--- T-Pose model frames ---\n");
+    for (int i = 0; i < playerFrameNum; i++)
+    {
+        sprintf_s(text, "%d: %s\n", i, MV1GetFrameName(modelHandle, i));
+        OutputDebugStringA(text);
+    }
+
+    //ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ¢ãƒ‡ãƒ«ã®ãƒ•ãƒ¬ãƒ¼ãƒ åã‚’å…¨éƒ¨å‡ºã™
+    OutputDebugStringA("--- Anim model frames ---\n");
+    for (int i = 0; i < animFrameNum; i++)
+    {
+        sprintf_s(text, "%d: %s\n", i, MV1GetFrameName(animModel, i));
+        OutputDebugStringA(text);
+    }
 }
 
-//ƒ‚ƒfƒ‹‚ÌƒAƒbƒvƒf[ƒg
-//ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌÄ¶ŠÔ‚ğXV
+//ãƒ¢ãƒ‡ãƒ«ã®ã‚¢ãƒƒãƒ—ãƒ‡ãƒ¼ãƒˆ
+//ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å†ç”Ÿæ™‚é–“ã‚’æ›´æ–°
 void Player::UpdateAnimation()
 {
-    //ƒAƒjƒ[ƒVƒ‡ƒ“‚ªİ’è‚³‚ê‚Ä‚¢‚È‚¯‚ê‚ÎI—¹
+    //ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒè¨­å®šã•ã‚Œã¦ã„ãªã‘ã‚Œã°çµ‚äº†
     if (attachIndex == -1)
     {
         return;
     }
 
-    //ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌÄ¶ŠÔ‚ği‚ß‚é
+    //ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å†ç”Ÿæ™‚é–“ã‚’é€²ã‚ã‚‹
     animTime += 0.5f;
 
-    //ƒAƒjƒ[ƒVƒ‡ƒ“‚Ì‘S‘ÌŠÔ‚ğæ“¾
+    //ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å…¨ä½“æ™‚é–“ã‚’å–å¾—
     float totalTime =
         MV1GetAttachAnimTotalTime(
             modelHandle,
             attachIndex
         );
 
-    //ÅŒã‚Ü‚ÅÄ¶‚µ‚½‚çÅ‰‚É–ß‚·
+    //æœ€å¾Œã¾ã§å†ç”Ÿã—ãŸã‚‰æœ€åˆã«æˆ»ã™
     if (totalTime > 0.0f && animTime >= totalTime)
     {
         animTime = 0.0f;
     }
 
-    //ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌÄ¶ŠÔ‚ğƒ‚ƒfƒ‹‚É”½‰f
+    //ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å†ç”Ÿæ™‚é–“ã‚’ãƒ¢ãƒ‡ãƒ«ã«åæ˜ 
     int result = MV1SetAttachAnimTime(
         modelHandle,
         attachIndex,
         animTime
     );
 
-    //ˆ—‚ª¬Œ÷‚µ‚½‚©Šm”F
-    /*printfDx(
-        "SetAnimTime result=%d\n",
-        result
-    );*/
+    char text3[256];
+    sprintf_s(text3, "animTime=%f result=%d\n", animTime, result);
+    OutputDebugStringA(text3);
 }
