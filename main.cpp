@@ -253,14 +253,6 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //プレイヤーのアニメーション切り替え
         //==========================================
 
-        //ジャンプアニメーションが終了した場合
-        if (player.isJumpAnimation &&
-            player.IsAnimationFinished())
-        {
-            //ジャンプアニメーション再生終了
-            player.SetJumpAnimation(false);
-        }
-
         //ジャンプアニメーションを再生していない場合
         if (!player.isJumpAnimation)
         {
@@ -373,6 +365,22 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
                 player.isJump = false;
             }
+        }
+
+        //==========================================
+        //着地したらジャンプアニメーション終了
+        //==========================================
+
+        //地面またはブロックの上にいるか
+        bool isGrounded =
+            player.pos.y <= 0.0f ||
+            player.onBlock;
+
+        //着地していて、ジャンプアニメーション中なら
+        if (isGrounded && player.isJumpAnimation)
+        {
+            //ジャンプアニメーションを終了
+            player.SetJumpAnimation(false);
         }
 
         //Spaceキーが押された瞬間だけジャンプする

@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 
 #include "DxLib.h"
 #include "Block.h"
@@ -7,92 +7,92 @@ class Player
 {
 public:
 
-    //ˆÊ’u
+    //ä½ç½®
     VECTOR pos;
 
-    //ƒ‚ƒfƒ‹•`‰æˆÊ’u
+    //ãƒ¢ãƒ‡ãƒ«æç”»ä½ç½®
     VECTOR modelPos = VGet(0, 0, 0);
 
-    //‚à‚Å‚éˆÊ’uH
+    //ã‚‚ã§ã‚‹ä½ç½®ï¼Ÿ
     void UpdateModelPosition();
 
-    //ƒWƒƒƒ“ƒv
+    //ã‚¸ãƒ£ãƒ³ãƒ—
     float jumpPower = 0.0f;
 
-    //’n–Ê‚É‚¢‚é‚©
+    //åœ°é¢ã«ã„ã‚‹ã‹
     bool onBlock = false;
 
-    //ƒWƒƒƒ“ƒv’†
+    //ã‚¸ãƒ£ãƒ³ãƒ—ä¸­
     bool isJump = false;
 
-    //Œü‚«
+    //å‘ã
     float playerAngle = 0.0f;
 
-    //Œü‚«‚½‚¢•ûŒü
+    //å‘ããŸã„æ–¹å‘
     float targetAngle = 0.0f;
 
-    //ƒ‚ƒfƒ‹
+    //ãƒ¢ãƒ‡ãƒ«
     int modelHandle = -1;
 
-    //ƒ‚ƒfƒ‹ƒ[ƒh
+    //ãƒ¢ãƒ‡ãƒ«ãƒ­ãƒ¼ãƒ‰
     void LoadModel(const char* path);
 
     void Initialize();
 
-    //Œü‚«ŠÖ”
+    //å‘ãé–¢æ•°
     void UpdateRotation();
 
-    //ƒWƒƒƒ“ƒvü‚è
+    //ã‚¸ãƒ£ãƒ³ãƒ—å‘¨ã‚Š
     void UpdateJump();
 
     void Draw();
 
-    //WƒL[‘OˆÚ“®
+    //Wã‚­ãƒ¼å‰ç§»å‹•
     void MoveForward(
         float angleY,
         Block blocks[],
         int blockNum
     );
 
-    //SƒL[Œã‚ëˆÚ“®
+    //Sã‚­ãƒ¼å¾Œã‚ç§»å‹•
     void MoveBack(
         float angleY,
         Block blocks[],
         int blockNum
     );
 
-    //AƒL[¶ˆÚ“®
+    //Aã‚­ãƒ¼å·¦ç§»å‹•
     void MoveLeft(
         float angleY,
         Block blocks[],
         int blockNum
     );
 
-    //DƒL[‰EˆÚ“®
+    //Dã‚­ãƒ¼å³ç§»å‹•
     void MoveRight(
         float angleY,
         Block blocks[],
         int blockNum
     );
 
-    //ƒWƒƒƒ“ƒv
+    //ã‚¸ãƒ£ãƒ³ãƒ—
     void Jump();
 
-    //ã‚©‚çƒuƒƒbƒN‚Éæ‚Á‚½‚©H
+    //ä¸Šã‹ã‚‰ãƒ–ãƒ­ãƒƒã‚¯ã«ä¹—ã£ãŸã‹ï¼Ÿ
     void CheckLanding(
         Block blocks[],
         int blockNum,
         float oldY
     );
 
-    //‰º‚©‚ç“ª‚ğ‚Ô‚Â‚¯‚½‚©H
+    //ä¸‹ã‹ã‚‰é ­ã‚’ã¶ã¤ã‘ãŸã‹ï¼Ÿ
     void CheckCeiling(
         Block blocks[],
         int blockNum,
         float oldY
     );
 
-    //ƒ‚ƒfƒ‹“Ç‚İ‚İH
+    //ãƒ¢ãƒ‡ãƒ«èª­ã¿è¾¼ã¿ï¼Ÿ
     int GetModelHandle() const;
 
     int attachIndex = -1;
@@ -103,16 +103,24 @@ public:
 
     int currentAnim = -1;
 
-    //ƒWƒƒƒ“ƒvƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶’†‚©
+    //ã‚¸ãƒ£ãƒ³ãƒ—ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å†ç”Ÿä¸­ã‹
     bool isJumpAnimation = false;
 
-    //ƒAƒjƒ[ƒVƒ‡ƒ“‚ªI—¹‚µ‚½‚©
+    //ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒçµ‚äº†ã—ãŸã‹
     bool animFinished = false;
 
-    //ƒWƒƒƒ“ƒvƒAƒjƒ[ƒVƒ‡ƒ“‚ÌÄ¶ó‘Ô‚ğİ’è
+    //ã‚¸ãƒ£ãƒ³ãƒ—ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å†ç”ŸçŠ¶æ…‹ã‚’è¨­å®š
     void SetJumpAnimation(bool value);
 
-    //ƒAƒjƒ[ƒVƒ‡ƒ“‚ªI—¹‚µ‚½‚©æ“¾
+    //ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒçµ‚äº†ã—ãŸã‹å–å¾—
     bool IsAnimationFinished() const;
 
+    //ã‚¸ãƒ£ãƒ³ãƒ—ã‚¢ãƒ‹ãƒ¡ã‚’é€”ä¸­ã§åœæ­¢ã™ã‚‹ã‹
+    bool pauseJumpAnimation = false;
+
+    //ã‚¸ãƒ£ãƒ³ãƒ—ã‚¢ãƒ‹ãƒ¡ã‚’åœæ­¢ã™ã‚‹å‰²åˆ
+    //0.3f  30%
+    //0.5f  50%
+    //0.7f  70%
+    float jumpStopRate = 0.5f;
 };

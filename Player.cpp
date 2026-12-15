@@ -498,8 +498,9 @@ void Player::SetAnimation(int animModel)
     }
 }
 
-//モデルのアップデート
+//==========================================
 //アニメーションの再生時間を更新
+//==========================================
 void Player::UpdateAnimation()
 {
     //アニメーションが設定されていなければ終了
@@ -508,9 +509,6 @@ void Player::UpdateAnimation()
         return;
     }
 
-    //再生時間を進める
-    animTime += 1.0f;
-
     //アニメーションの全体時間を取得
     float totalTime =
         MV1GetAttachAnimTotalTime(
@@ -518,31 +516,45 @@ void Player::UpdateAnimation()
             attachIndex
         );
 
-    //アニメーションが最後まで再生された場合
-    if (totalTime > 0.0f && animTime >= totalTime)
+    //ジャンプアニメーションの場合
+    if (isJumpAnimation)
     {
-        if (isJumpAnimation)
-        {
-            //ジャンプアニメーションは最後で止める
-            animTime = totalTime;
+        //ジャンプアニメを停止する時間
+        float stopTime = totalTime * jumpStopRate;
 
-            //再生終了
-            animFinished = true;
-        }
-        else
+        //まだ停止位置まで再生していない場合
+        if (animTime < stopTime)
         {
-            //IdleとRunは最初から繰り返す
+            //アニメーションを進める
+            animTime += 1.0f;
+
+            //停止位置を超えないようにする
+            if (animTime > stopTime)
+            {
+                animTime = stopTime;
+            }
+        }
+    }
+    else
+    {
+        //IdleとRunは通常再生
+        animTime += 1.0f;
+
+        //最後まで再生したら最初に戻す
+        if (totalTime > 0.0f && animTime >= totalTime)
+        {
             animTime = 0.0f;
         }
     }
 
-    //再生時間をモデルに反映
+    //アニメーションの再生時間をモデルに反映
     MV1SetAttachAnimTime(
         modelHandle,
         attachIndex,
         animTime
     );
 }
+
 
 
 //ジャンプアニメーションの再生状態を設定
