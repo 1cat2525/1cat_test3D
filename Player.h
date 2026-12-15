@@ -102,4 +102,17 @@ public:
     void UpdateAnimation();
 
     int currentAnim = -1;
+
+    //ジャンプアニメーションを再生中か
+    bool isJumpAnimation = false;
+
+    //アニメーションが終了したか
+    bool animFinished = false;
+
+    //ジャンプアニメーションの再生状態を設定
+    void SetJumpAnimation(bool value);
+
+    //アニメーションが終了したか取得
+    bool IsAnimationFinished() const;
+
 };

@@ -91,9 +91,12 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             "Assets/Player/run.mv1"
         );
 
-    player.SetAnimation(idleAnim);
+    //ジャンプアニメーション
+    int jumpAnim = MV1LoadModel(
+        "Assets/Player/junp.mv1"
+    );
 
-    player.SetAnimation(runAnim);
+    player.SetAnimation(idleAnim);
 
 
     ////アイドル状態の時
@@ -154,9 +157,6 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //    // TRUE  = 塗りつぶし
         //    TRUE
         //);
-
-        //モデル
-        player.UpdateModelPosition();
 
         //用意した配列のブロックの自動描写
         for (int i = 0; i < BLOCK_NUM; i++)
@@ -248,24 +248,38 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         float moveDirZ =
             player.pos.z - oldPos.z;
 
-        /*
-        //Run切り替え
-        if (
-            fabsf(moveDirX) > 0.01f ||
-            fabsf(moveDirZ) > 0.01f
-            )
+        
+        //==========================================
+        //プレイヤーのアニメーション切り替え
+        //==========================================
+
+        //ジャンプアニメーションが終了した場合
+        if (player.isJumpAnimation &&
+            player.IsAnimationFinished())
         {
-            player.SetAnimation(
-                runAnim
-            );
+            //ジャンプアニメーション再生終了
+            player.SetJumpAnimation(false);
         }
-        else
+
+        //ジャンプアニメーションを再生していない場合
+        if (!player.isJumpAnimation)
         {
-            player.SetAnimation(
-                idleAnim
-            );
+            //プレイヤーが移動しているか判定
+            if (
+                fabsf(moveDirX) > 0.01f ||
+                fabsf(moveDirZ) > 0.01f
+                )
+            {
+                //移動中はRunアニメーション
+                player.SetAnimation(runAnim);
+            }
+            else
+            {
+                //停止中はIdleアニメーション
+                player.SetAnimation(idleAnim);
+            }
         }
-        */
+        
 
         /*
         //モデルの読み込み？
@@ -361,19 +375,39 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             }
         }
 
-        //ジャンプしていない時だけジャンプ開始
-        if (CheckHitKey(KEY_INPUT_SPACE))
+        //Spaceキーが押された瞬間だけジャンプする
+        static bool oldSpace = false;
+
+        bool spaceNow =
+            CheckHitKey(KEY_INPUT_SPACE) != 0;
+
+        if (spaceNow && !oldSpace)
         {
-            player.Jump();
+            //地面かブロックの上にいる場合
+            if (player.pos.y == 0.0f || player.onBlock)
+            {
+                //ジャンプ開始
+                player.Jump();
+
+                //ジャンプアニメーションを設定
+                player.SetJumpAnimation(true);
+                player.SetAnimation(jumpAnim);
+            }
         }
 
-        //体の向きかも
+        //今回のSpaceキー状態を保存
+        oldSpace = spaceNow;
+
+        //プレイヤーの向きを更新
         player.UpdateRotation();
 
-        //アニメーション関連
+        //モデルの位置を更新
+        player.UpdateModelPosition();
+
+        //アニメーションを更新
         player.UpdateAnimation();
 
-        //プレイヤー
+        //プレイヤーを描画
         player.Draw();
 
         //デバッグ、座標の表示とか

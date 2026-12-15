@@ -35,11 +35,12 @@ void Player::Draw()
         modelPos
     );
 
+    //プレイヤーの向きに合わせてモデルを回転
     MV1SetRotationXYZ(
         modelHandle,
         VGet(
             0,
-            playerAngle + DX_PI_F,//DX_PI_Fは180°回すという意味
+            playerAngle,
             0
         )
     );
@@ -436,6 +437,9 @@ void Player::SetAnimation(int animModel)
 
     animTime = 0.0f;
 
+    //アニメーション終了状態をリセット
+    animFinished = false;
+
     //デバッグたち
     /*printfDx(
         "attach = %d\n",
@@ -504,8 +508,8 @@ void Player::UpdateAnimation()
         return;
     }
 
-    //アニメーションの再生時間を進める
-    animTime += 0.5f;
+    //再生時間を進める
+    animTime += 1.0f;
 
     //アニメーションの全体時間を取得
     float totalTime =
@@ -514,20 +518,41 @@ void Player::UpdateAnimation()
             attachIndex
         );
 
-    //最後まで再生したら最初に戻す
+    //アニメーションが最後まで再生された場合
     if (totalTime > 0.0f && animTime >= totalTime)
     {
-        animTime = 0.0f;
+        if (isJumpAnimation)
+        {
+            //ジャンプアニメーションは最後で止める
+            animTime = totalTime;
+
+            //再生終了
+            animFinished = true;
+        }
+        else
+        {
+            //IdleとRunは最初から繰り返す
+            animTime = 0.0f;
+        }
     }
 
-    //アニメーションの再生時間をモデルに反映
-    int result = MV1SetAttachAnimTime(
+    //再生時間をモデルに反映
+    MV1SetAttachAnimTime(
         modelHandle,
         attachIndex,
         animTime
     );
+}
 
-    char text3[256];
-    sprintf_s(text3, "animTime=%f result=%d\n", animTime, result);
-    OutputDebugStringA(text3);
+
+//ジャンプアニメーションの再生状態を設定
+void Player::SetJumpAnimation(bool value)
+{
+    isJumpAnimation = value;
+}
+
+//アニメーションが終了したか取得
+bool Player::IsAnimationFinished() const
+{
+    return animFinished;
 }
