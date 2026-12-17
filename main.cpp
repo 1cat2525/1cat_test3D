@@ -84,12 +84,20 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             BLOCK_NUM++;
         };
 
-    //ここから下がコース作り。1行で足場が1つ置ける
-    AddBlock(150, 50, 0);
-    AddBlock(-150, 150, 0);
-    AddBlock(-150, 250, 250);
-    AddBlock(150, 350, 250);
-    AddBlock(150, 450, -100, 100, 300);
+    //ここから下がステージ、コース作り。1行で足場が1つ置ける
+    AddBlock(300, 100, 0, 120, 120);  // 1番
+    AddBlock(300, 200, 300);  // 2番
+    AddBlock(0, 300, 300);  // 3番
+    AddBlock(-350, 400, 300);  // 4番
+    AddBlock(-350, 500, 0);  // 5番
+    AddBlock(-350, 600, -300);  // 6番
+    AddBlock(0, 700, -300);  // 7番
+    AddBlock(300, 800, -300);  // 8番
+    AddBlock(150, 900, -150, 80, 80);  // 9番
+    AddBlock(-150, 1000, -150, 80, 80);  // 10番
+    AddBlock(-150, 1100, 150, 80, 80);  // 11番
+    AddBlock(150, 1200, 150, 80, 80);  // 12番
+    AddBlock(0, 1300, 0, 150, 150);  // 13番
 
     //ライト計算を無効にする
     SetUseLighting(FALSE);
