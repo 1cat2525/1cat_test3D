@@ -404,155 +404,138 @@ int Player::GetModelHandle() const
 }
 
 //モデルのアニメーションセット
-void Player::SetAnimation(int animModel)
+void Player::SetAnimation(int animModel, int blendFrames)
 {
     if (currentAnim == animModel)
     {
         return;
     }
 
-    currentAnim = animModel;
-
-    if (attachIndex != -1)
+    // ブレンド中の古いアニメーションが残っていたら先に外す
+    if (prevAttachIndex != -1)
     {
-        MV1DetachAnim(
-            modelHandle,
-            attachIndex
-        );
+        MV1DetachAnim(modelHandle, prevAttachIndex);
+        prevAttachIndex = -1;
+        prevAnim = -1;
     }
 
-    //T-Poseモデルに別モデルのアニメーションを取り付ける
-    attachIndex = MV1AttachAnim(
-        modelHandle, //T-Pose本体
-        0,           //アニメーション番号
-        animModel,   //IdleまたはRunのモデル
-        TRUE         //フレーム名を比較する
-    );
+    // 今のアニメーションを「直前」として残す（すぐには外さない）
+    prevAttachIndex = attachIndex;
+    prevAnimTime = animTime;
+    prevAnim = currentAnim;
+    prevIsJumpAnimation = currentIsJumpAnimation;
 
-    char text2[256];
-    sprintf_s(text2, "AnimNum=%d TotalTime=%f\n",
-        MV1GetAnimNum(animModel),
-        MV1GetAttachAnimTotalTime(modelHandle, attachIndex));
-    OutputDebugStringA(text2);
+    currentAnim = animModel;
+    currentIsJumpAnimation = isJumpAnimation;
+
+    attachIndex = MV1AttachAnim(
+        modelHandle,
+        0,
+        animModel,
+        TRUE
+    );
 
     animTime = 0.0f;
-
-    //アニメーション終了状態をリセット
     animFinished = false;
 
-    //デバッグたち
-    /*printfDx(
-        "attach = %d\n",
-        attachIndex
-    );
-
-    printfDx(
-        "animModel=%d\n",
-        animModel
-    );
-
-    printfDx(
-        "AnimNum=%d\n",
-        MV1GetAnimNum(animModel)
-    );
-
-    printfDx(
-        "AttachTotalTime=%f\n",
-        MV1GetAttachAnimTotalTime(
-            modelHandle,
-            attachIndex
-        )
-    );*/
-
-    //T-Poseモデルのフレーム数
-    int playerFrameNum =
-        MV1GetFrameNum(modelHandle);
-
-    //アニメーションモデルのフレーム数
-    int animFrameNum =
-        MV1GetFrameNum(animModel);
-
-    //デバッグ表示（Visual Studioの出力ウィンドウに出す）
-    char text[256];
-
-    sprintf_s(text, "attachIndex=%d\n", attachIndex);
-    OutputDebugStringA(text);
-
-    sprintf_s(text, "PlayerFrameNum=%d AnimFrameNum=%d\n", playerFrameNum, animFrameNum);
-    OutputDebugStringA(text);
-
-    //T-Poseモデルのフレーム名を全部出す
-    OutputDebugStringA("--- T-Pose model frames ---\n");
-    for (int i = 0; i < playerFrameNum; i++)
+    if (prevAttachIndex != -1)
     {
-        sprintf_s(text, "%d: %s\n", i, MV1GetFrameName(modelHandle, i));
-        OutputDebugStringA(text);
+        // ブレンド開始: 直前100% → 現在0% から
+        blendRate = 0.0f;
+        blendSpeed = (blendFrames > 0)
+            ? 1.0f / (float)blendFrames
+            : 1.0f;
+
+        MV1SetAttachAnimBlendRate(modelHandle, prevAttachIndex, 1.0f);
+        MV1SetAttachAnimBlendRate(modelHandle, attachIndex, 0.0f);
+        MV1SetAttachAnimTime(modelHandle, prevAttachIndex, prevAnimTime);
     }
-
-    //アニメーションモデルのフレーム名を全部出す
-    OutputDebugStringA("--- Anim model frames ---\n");
-    for (int i = 0; i < animFrameNum; i++)
+    else
     {
-        sprintf_s(text, "%d: %s\n", i, MV1GetFrameName(animModel, i));
-        OutputDebugStringA(text);
+        // 初回はブレンドなし
+        blendRate = 1.0f;
+        MV1SetAttachAnimBlendRate(modelHandle, attachIndex, 1.0f);
     }
 }
 
 //==========================================
 //アニメーションの再生時間を更新
 //==========================================
-void Player::UpdateAnimation()
+float Player::AdvanceAnimTime(float time, float totalTime, bool isJumpAnim)
 {
-    //アニメーションが設定されていなければ終了
-    if (attachIndex == -1)
+    if (totalTime <= 0.0f)
     {
-        return;
+        return time;
     }
 
-    //アニメーションの全体時間を取得
-    float totalTime =
-        MV1GetAttachAnimTotalTime(
-            modelHandle,
-            attachIndex
-        );
-
-    //ジャンプアニメーションの場合
-    if (isJumpAnimation)
+    if (isJumpAnim)
     {
-        //ジャンプアニメを停止する時間
         float stopTime = totalTime * jumpStopRate;
-
-        //まだ停止位置まで再生していない場合
-        if (animTime < stopTime)
+        if (time < stopTime)
         {
-            //アニメーションを進める
-            animTime += 1.0f;
-
-            //停止位置を超えないようにする
-            if (animTime > stopTime)
+            time += 1.0f;
+            if (time > stopTime)
             {
-                animTime = stopTime;
+                time = stopTime;
             }
         }
     }
     else
     {
-        //IdleとRunは通常再生
-        animTime += 1.0f;
-
-        //最後まで再生したら最初に戻す
-        if (totalTime > 0.0f && animTime >= totalTime)
+        time += 1.0f;
+        if (time >= totalTime)
         {
-            animTime = 0.0f;
+            time -= totalTime;
         }
     }
 
-    //アニメーションの再生時間をモデルに反映
-    MV1SetAttachAnimTime(
-        modelHandle,
-        attachIndex,
-        animTime
-    );
+    return time;
+}
+
+void Player::UpdateAnimation()
+{
+    if (attachIndex == -1)
+    {
+        return;
+    }
+
+    // 現在のアニメーションを進める
+    float totalTime =
+        MV1GetAttachAnimTotalTime(modelHandle, attachIndex);
+    animTime = AdvanceAnimTime(animTime, totalTime, currentIsJumpAnimation);
+    MV1SetAttachAnimTime(modelHandle, attachIndex, animTime);
+
+    if (prevAttachIndex == -1)
+    {
+        return;
+    }
+
+    // 直前のアニメーションも進め続ける
+    // （ジャンプアニメなら停止ポーズのままフェードアウトする）
+    float prevTotalTime =
+        MV1GetAttachAnimTotalTime(modelHandle, prevAttachIndex);
+    prevAnimTime = AdvanceAnimTime(prevAnimTime, prevTotalTime, prevIsJumpAnimation);
+    MV1SetAttachAnimTime(modelHandle, prevAttachIndex, prevAnimTime);
+
+    // ブレンドを進める
+    blendRate += blendSpeed;
+
+    if (blendRate >= 1.0f)
+    {
+        // ブレンド完了: 直前を外す
+        blendRate = 1.0f;
+        MV1DetachAnim(modelHandle, prevAttachIndex);
+        prevAttachIndex = -1;
+        prevAnim = -1;
+        MV1SetAttachAnimBlendRate(modelHandle, attachIndex, 1.0f);
+    }
+    else
+    {
+        // smoothstepで緩急をつけると、より滑らかに感じる
+        float eased = blendRate * blendRate * (3.0f - 2.0f * blendRate);
+        MV1SetAttachAnimBlendRate(modelHandle, prevAttachIndex, 1.0f - eased);
+        MV1SetAttachAnimBlendRate(modelHandle, attachIndex, eased);
+    }
 }
 
 
