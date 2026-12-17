@@ -43,28 +43,53 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //Cameraクラスからカメラという実体を作っている
     Camera camera;
 
-    //==========================================
-    //配列の用意とか！
-    //==========================================
-    const int BLOCK_NUM = 4;
+    //ブロックは最大64個まで置ける
+    const int BLOCK_MAX = 64;
+    Block blocks[BLOCK_MAX];
 
-    Block blocks[BLOCK_NUM];
+    //今置いてあるブロックの数（AddBlockで増えていく）
+    int BLOCK_NUM = 0;
 
-    //1個目
-    blocks[0].minPos = VGet(100, -50, -50);
-    blocks[0].maxPos = VGet(200, 50, 50);
+    //足場を置く関数
+    //centerX, centerZ : 中心の場所
+    //topY             : 上面の高さ（ここに乗る）
+    //sizeX, sizeZ     : 横と奥行きの大きさ（省略すると100）
+    //thickness        : ブロックの厚み（省略すると100）
+    auto AddBlock = [&](
+        float centerX,
+        float topY,
+        float centerZ,
+        float sizeX = 100.0f,
+        float sizeZ = 100.0f,
+        float thickness = 100.0f
+        )
+        {
+            if (BLOCK_NUM >= BLOCK_MAX)
+            {
+                return;
+            }
 
-    //2個目
-    blocks[1].minPos = VGet(-200, 50, -50);
-    blocks[1].maxPos = VGet(-100, 150, 50);
+            blocks[BLOCK_NUM].minPos = VGet(
+                centerX - sizeX / 2.0f,
+                topY - thickness,
+                centerZ - sizeZ / 2.0f
+            );
 
-    //3個目
-    blocks[2].minPos = VGet(-200, 150, 200);
-    blocks[2].maxPos = VGet(-100, 250, 300);
+            blocks[BLOCK_NUM].maxPos = VGet(
+                centerX + sizeX / 2.0f,
+                topY,
+                centerZ + sizeZ / 2.0f
+            );
 
-    //4個目
-    blocks[3].minPos = VGet(100, 250, 200);
-    blocks[3].maxPos = VGet(200, 350, 300);
+            BLOCK_NUM++;
+        };
+
+    //ここから下がコース作り。1行で足場が1つ置ける
+    AddBlock(150, 50, 0);
+    AddBlock(-150, 150, 0);
+    AddBlock(-150, 250, 250);
+    AddBlock(150, 350, 250);
+    AddBlock(150, 450, -100, 100, 300);
 
     //ライト計算を無効にする
     SetUseLighting(FALSE);
