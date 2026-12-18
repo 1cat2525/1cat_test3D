@@ -5,6 +5,7 @@
 #include "Block.h"
 #include "Player.h"
 #include "AnimationManager.h"
+#include "SkyDome.h"
 #include <cmath>
 
 //Windowsアプリの開始地点
@@ -13,7 +14,11 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //ウィンドウモードで起動
     //TRUE = フルスクリーンではなくウィンドウ表示
     //FALSE = フルスクリーン表示
-    ChangeWindowMode(TRUE);
+    ChangeWindowMode(FALSE);
+
+    //高画質にするやつ！
+    //でもこれやったらマウス勝手に動くんだよね
+    SetGraphMode(1980, 1080, 32);
     
     // DXライブラリの初期化
     // 失敗したら終了
@@ -42,6 +47,13 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
     //Cameraクラスからカメラという実体を作っている
     Camera camera;
+
+    //スカイドーム
+    SkyDome skyDome;
+    skyDome.Initialize();
+
+    //ブロックの画像を読み込む
+    Block::InitializeTexture();
 
     //ブロックは最大64個まで置ける
     const int BLOCK_MAX = 64;
@@ -84,20 +96,36 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             BLOCK_NUM++;
         };
 
+    //チェックポイント足場を置く関数
+    //AddBlockと同じ書き方で、緑の枠が付く
+    auto AddCheckpoint = [&](
+        float centerX,
+        float topY,
+        float centerZ,
+        float sizeX = 200.0f,
+        float sizeZ = 200.0f
+        )
+        {
+            AddBlock(centerX, topY, centerZ, sizeX, sizeZ);
+
+            //今置いた足場をチェックポイントにする
+            blocks[BLOCK_NUM - 1].isCheckpoint = true;
+        };
+
     //ここから下がステージ、コース作り。1行で足場が1つ置ける
     AddBlock(300, 100, 0, 120, 120);  // 1番
-    AddBlock(300, 200, 300);  // 2番
-    AddBlock(0, 300, 300);  // 3番
-    AddBlock(-350, 400, 300);  // 4番
-    AddBlock(-350, 500, 0);  // 5番
-    AddBlock(-350, 600, -300);  // 6番
-    AddBlock(0, 700, -300);  // 7番
-    AddBlock(300, 800, -300);  // 8番
+    AddBlock(300, 200, 300);              // 2番
+    AddBlock(0, 300, 300);              // 3番
+    AddCheckpoint(-400, 400, 300);              // 4番 チェックポイント
+    AddBlock(-350, 500, 0);              // 5番
+    AddBlock(-350, 600, -300);              // 6番
+    AddBlock(0, 700, -300);              // 7番
+    AddCheckpoint(350, 800, -300);              // 8番 チェックポイント
     AddBlock(150, 900, -150, 80, 80);  // 9番
     AddBlock(-150, 1000, -150, 80, 80);  // 10番
     AddBlock(-150, 1100, 150, 80, 80);  // 11番
-    AddBlock(150, 1200, 150, 80, 80);  // 12番
-    AddBlock(0, 1300, 0, 150, 150);  // 13番
+    AddCheckpoint(200, 1200, 150, 160, 160);  // 12番 チェックポイント
+    AddBlock(0, 1300, 0, 150, 150);  // 13番 ゴール
 
     //ライト計算を無効にする
     SetUseLighting(FALSE);
@@ -131,6 +159,14 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
     player.SetAnimation(idleAnim);
 
+    //復活地点（最初はスタート）
+    VECTOR respawnPos = VGet(0, 0, 0);
+
+    //今有効なチェックポイントの番号（-1 = まだ踏んでいない）
+    int respawnBlockIndex = -1;
+
+    //「CHECKPOINT!」を表示する時間
+    int checkpointMessageTimer = 0;
 
     ////アイドル状態の時
     //anim.SetAnimation(0);
@@ -167,6 +203,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //カメラの設定
         //--------------------------------------
         camera.Update(player.pos);
+
+        //スカイドームを描く（足場より先に描く）
+        skyDome.Draw(player.pos);
 
         //--------------------------------------
         //3Dキューブを描画
@@ -397,6 +436,29 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
                 player.onBlock = true;
 
                 player.isJump = false;
+
+                //チェックポイント足場に乗ったら復活地点を更新する
+                if (blocks[i].isCheckpoint &&
+                    respawnBlockIndex != i)
+                {
+                    //前のチェックポイントを無効にする
+                    if (respawnBlockIndex != -1)
+                    {
+                        blocks[respawnBlockIndex].isActiveCheckpoint = false;
+                    }
+
+                    respawnBlockIndex = i;
+                    blocks[i].isActiveCheckpoint = true;
+
+                    //復活地点は足場の真ん中
+                    respawnPos = VGet(
+                        (blocks[i].minPos.x + blocks[i].maxPos.x) / 2.0f,
+                        blocks[i].maxPos.y + 50.0f,
+                        (blocks[i].minPos.z + blocks[i].maxPos.z) / 2.0f
+                    );
+
+                    checkpointMessageTimer = 120;
+                }
             }
         }
 
@@ -414,6 +476,43 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         {
             //ジャンプアニメーションを終了
             player.SetJumpAnimation(false);
+        }
+
+        //チェックポイントに戻る（Rキー、または落ちすぎたとき自動）
+        static bool oldR = false;
+
+        bool rNow =
+            CheckHitKey(KEY_INPUT_R) != 0;
+
+        bool fallTooFar =
+            respawnBlockIndex != -1 &&
+            player.pos.y < blocks[respawnBlockIndex].maxPos.y - 250.0f;
+
+        if ((rNow && !oldR) || fallTooFar)
+        {
+            player.pos = respawnPos;
+            player.jumpPower = 0.0f;
+            player.isJump = false;
+            player.onBlock = true;
+
+            //ジャンプアニメーションを止めてIdleに戻す
+            player.SetJumpAnimation(false);
+            player.SetAnimation(idleAnim);
+        }
+
+        oldR = rNow;
+
+        //チェックポイントを踏んだら文字を出す
+        if (checkpointMessageTimer > 0)
+        {
+            DrawString(
+                550,
+                80,
+                "CHECKPOINT!",
+                GetColor(0, 255, 100)
+            );
+
+            checkpointMessageTimer--;
         }
 
         //Spaceキーが押された瞬間だけジャンプする
