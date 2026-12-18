@@ -18,7 +18,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
     //高画質にするやつ！
     //でもこれやったらマウス勝手に動くんだよね
-    SetGraphMode(1980, 1080, 32);
+    SetGraphMode(1920, 1080, 32);
     
     // DXライブラリの初期化
     // 失敗したら終了
@@ -35,7 +35,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
     SetMouseDispFlag(FALSE);
 
-    SetMousePoint(640, 360);
+    SetMousePoint(960, 540);
 
     FpsControll_Initialize();
 

@@ -8,14 +8,14 @@ void Camera::Update(VECTOR targetPos)
 
     GetMousePoint(&mouseX, &mouseY);
 
-    int moveX = mouseX - 640;
-    int moveY = mouseY - 360;
+    int moveX = mouseX - 960;
+    int moveY = mouseY - 540;
 
     angleY -= moveX * 0.01f;
     angleX += moveY * 0.01f;
 
     //–ˆƒtƒŒ[ƒ€’†‰›‚Ö–ß‚·
-    SetMousePoint(640, 360);
+    SetMousePoint(960, 540);
 
     float distance = 500.0f;
 
