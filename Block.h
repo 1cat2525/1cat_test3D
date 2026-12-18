@@ -18,6 +18,9 @@ public:
     //今有効なチェックポイントかどうか
     bool isActiveCheckpoint = false;
 
+    //ゴール足場かどうか
+    bool isGoal = false;
+
     //ブロックの画像を読み込む
     //DxLib_Initのあとに1回だけ呼ぶ
     static void InitializeTexture();
@@ -68,4 +71,7 @@ private:
 
     //チェックポイントの緑の枠を描く
     void DrawCheckpointFrame();
+
+    //ゴールの金色の枠を描く
+    void DrawGoalFrame();
 };

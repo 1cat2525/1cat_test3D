@@ -6,6 +6,7 @@
 #include "Player.h"
 #include "AnimationManager.h"
 #include "SkyDome.h"
+#include "GameScene.h"
 #include <cmath>
 
 //Windowsアプリの開始地点
@@ -127,6 +128,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     AddCheckpoint(200, 1200, 150, 160, 160);  // 12番 チェックポイント
     AddBlock(0, 1300, 0, 150, 150);  // 13番 ゴール
 
+    //最後に置いた足場がゴールって意味
+    blocks[BLOCK_NUM - 1].isGoal = true;
+    
+
     //ライト計算を無効にする
     SetUseLighting(FALSE);
 
@@ -168,6 +173,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //「CHECKPOINT!」を表示する時間
     int checkpointMessageTimer = 0;
 
+    //タイトル／クリア画面の担当
+    GameScene gameScene;
+
     ////アイドル状態の時
     //anim.SetAnimation(0);
 
@@ -176,9 +184,12 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
     //==========================================
     //メインループ
-    //×ボタンが押されるまで繰り返す
     //==========================================
-    while (ProcessMessage() == 0)
+    
+    //タイトル画面用にカメラを1回だけ合わせておく
+    camera.Update(player.pos);
+
+    while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
     {
         player.onBlock = false;
 
@@ -187,6 +198,37 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
         //前のフレームの描画を消す
         ClearDrawScreen();
+
+        //画面の切り替え（タイトル／プレイ／クリア）
+        if (gameScene.Update() == GameScene::ActionRetry)
+        {
+            gameScene.ResetGame(player, camera, blocks, BLOCK_NUM,
+                respawnPos, respawnBlockIndex, checkpointMessageTimer);
+        }
+
+        if (!gameScene.IsPlaying())
+        {
+            //背景の3D画面
+            skyDome.Draw(player.pos);
+            for (int i = 0; i < BLOCK_NUM; i++)
+            {
+                blocks[i].Draw();
+            }
+            player.Draw();
+
+            if (gameScene.IsTitle())
+            {
+                gameScene.DrawTitle();
+            }
+            else
+            {
+                gameScene.DrawClear();
+            }
+
+            ScreenFlip();
+            FpsControll_Wait();
+            continue;
+        }
 
         // --------------------------------------
         // 2D文字を表示
@@ -303,15 +345,6 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
                 BLOCK_NUM
             );
         }
-
-        //デバッグ
-        DrawFormatString(
-            10,
-            130,
-            GetColor(255, 255, 255),
-            "player.onBlock=%d",
-            player.onBlock
-        );
 
         //11/10に追加
         float moveDirX =
@@ -478,6 +511,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             player.SetJumpAnimation(false);
         }
 
+        //ゴールに乗ったらクリア
+        gameScene.CheckGoal(player, blocks, BLOCK_NUM);
+
         //チェックポイントに戻る（Rキー、または落ちすぎたとき自動）
         static bool oldR = false;
 
@@ -561,14 +597,6 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             player.pos.z
         );*/
 
-        DrawFormatString(
-            10,
-            190,
-            GetColor(255, 255, 255),
-            "player.playerAngle=%.2f",
-            player.playerAngle
-        );
-
         /*
         DrawFormatString(
             10,
@@ -585,6 +613,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             "jump=%.1f",
             player.jumpPower
         );*/
+
+        gameScene.DrawHUD();
 
         // --------------------------------------
         // 描画内容を画面に反映

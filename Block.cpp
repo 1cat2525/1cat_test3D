@@ -149,6 +149,35 @@ void Block::DrawCheckpointFrame()
     DrawLine3D(VGet(minPos.x, minPos.y, maxPos.z), VGet(minPos.x, y, maxPos.z), frameColor);
 }
 
+void Block::DrawGoalFrame()
+{
+    //ゴールの金色の枠
+    int frameColor = GetColor(255, 200, 0);
+    float y = maxPos.y + 2.0f;
+
+    //チェックポイントより太く見えるように5重に描く
+    for (int i = 0; i < 5; i++)
+    {
+        float inset = 2.0f + i * 5.0f;
+
+        VECTOR p1 = VGet(minPos.x + inset, y, minPos.z + inset);
+        VECTOR p2 = VGet(maxPos.x - inset, y, minPos.z + inset);
+        VECTOR p3 = VGet(maxPos.x - inset, y, maxPos.z - inset);
+        VECTOR p4 = VGet(minPos.x + inset, y, maxPos.z - inset);
+
+        DrawLine3D(p1, p2, frameColor);
+        DrawLine3D(p2, p3, frameColor);
+        DrawLine3D(p3, p4, frameColor);
+        DrawLine3D(p4, p1, frameColor);
+    }
+
+    //四隅の縦の枠
+    DrawLine3D(VGet(minPos.x, minPos.y, minPos.z), VGet(minPos.x, y, minPos.z), frameColor);
+    DrawLine3D(VGet(maxPos.x, minPos.y, minPos.z), VGet(maxPos.x, y, minPos.z), frameColor);
+    DrawLine3D(VGet(maxPos.x, minPos.y, maxPos.z), VGet(maxPos.x, y, maxPos.z), frameColor);
+    DrawLine3D(VGet(minPos.x, minPos.y, maxPos.z), VGet(minPos.x, y, maxPos.z), frameColor);
+}
+
 void Block::Draw()
 {
     if (topTexture != -1 && sideTexture != -1)
@@ -175,6 +204,11 @@ void Block::Draw()
     if (isCheckpoint)
     {
         DrawCheckpointFrame();
+    }
+
+    if (isGoal)
+    {
+        DrawGoalFrame();
     }
 }
 
