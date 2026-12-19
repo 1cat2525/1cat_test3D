@@ -16,7 +16,8 @@ void MovingWall::Initialize(VECTOR center_, float rangeX_, float speed_)
 void MovingWall::Update(float deltaScale)
 {
     //•Ç‚ğˆÚ“®‚³‚¹‚é
-    pos.x += speed * dir * deltaScale;
+    //deltaScale‚ğŠ|‚¯‚é‚±‚Æ‚ÅA’x‚¢PC‚Å‚à•Ç‚Ì‘¬‚³‚ª•Ï‚í‚ç‚È‚¢
+    center.x += speed * direction * deltaScale;
 
     if (center.x > startX + rangeX)
     {

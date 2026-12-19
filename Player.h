@@ -42,9 +42,6 @@ public:
     //向き関数
     void UpdateRotation();
 
-    //ジャンプ周り
-    void UpdateJump();
-
     void Draw();
 
     //Wキー前移動

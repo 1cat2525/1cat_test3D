@@ -28,8 +28,9 @@ public:
 
     GameScene();
 
-    //毎フレーム呼ぶ。Enterキーとタイマーの処理
-    Action Update();
+    //画面の状態を更新する
+    //deltaScaleはデルタタイムの倍率（60FPSで1.0）
+    Action Update(float deltaScale);
 
     //プレイ中かどうか
     bool IsPlaying() const;
@@ -68,8 +69,9 @@ private:
 
     State state;
 
-    //プレイ時間（フレーム数）
-    int playTimer;
+    //プレイ時間（60FPSで1秒に60増える）
+    //floatなのは、デルタタイムの倍率で増やすため
+    float playTimer;
 
     //Enterキーの押しっぱなし防止
     bool oldEnter;

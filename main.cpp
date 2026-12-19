@@ -149,8 +149,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //前のフレームの描画を消す
         ClearDrawScreen();
 
-        //画面の切り替え（タイトル／プレイ／クリア）
-        if (gameScene.Update() == GameScene::ActionRetry)
+        //画面の状態を更新する（deltaScaleを渡す）
+        if (gameScene.Update(deltaScale) == GameScene::ActionRetry)
         {
             gameScene.ResetGame(player, camera, blocks, BLOCK_NUM,
                 respawnPos, respawnBlockIndex, checkpointMessageTimer);

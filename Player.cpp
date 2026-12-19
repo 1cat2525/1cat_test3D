@@ -103,6 +103,7 @@ void Player::UpdateJump(float deltaScale)
         //重力で下向きの力を少しずつ増やす
         jumpPower -= 0.5f * deltaScale;
     }
+}
 
 //Wキー前移動
     void Player::MoveForward(
@@ -510,11 +511,10 @@ void Player::UpdateAnimation(float deltaScale)
     }
 
     // 現在のアニメーションを進める
-    float totalTime =
-        MV1GetAttachAnimTotalTime(modelHandle, attachIndex);
+    float totalTime = MV1GetAttachAnimTotalTime(modelHandle, attachIndex);
 
     //今のアニメーションの時間を進める
-    animTime = AdvanceAnimTime(animTime, totalTime, currentIsJump, deltaScale);
+    animTime = AdvanceAnimTime(animTime, totalTime, currentIsJumpAnimation, deltaScale);
 
     MV1SetAttachAnimTime(modelHandle, attachIndex, animTime);
 
@@ -525,11 +525,10 @@ void Player::UpdateAnimation(float deltaScale)
 
     // 直前のアニメーションも進め続ける
     // （ジャンプアニメなら停止ポーズのままフェードアウトする）
-    float prevTotalTime =
-        MV1GetAttachAnimTotalTime(modelHandle, prevAttachIndex);
+    float prevTotalTime = MV1GetAttachAnimTotalTime(modelHandle, prevAttachIndex);
 
     //前のアニメーションの時間も進める（ブレンド用）
-    prevAnimTime = AdvanceAnimTime(prevAnimTime, prevTotalTime, prevIsJump, deltaScale);
+    prevAnimTime = AdvanceAnimTime(prevAnimTime, prevTotalTime, prevIsJumpAnimation, deltaScale);
 
     MV1SetAttachAnimTime(modelHandle, prevAttachIndex, prevAnimTime);
 

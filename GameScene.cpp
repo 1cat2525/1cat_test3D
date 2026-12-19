@@ -9,7 +9,9 @@ GameScene::GameScene()
     oldEnter = false;
 }
 
-GameScene::Action GameScene::Update()
+//画面の状態を更新する
+//deltaScaleはプレイ時間を正しく数えるために使う
+GameScene::Action GameScene::Update(float deltaScale)
 {
     //Enterキーを押した瞬間だけ反応させる
     bool enterNow = CheckHitKey(KEY_INPUT_RETURN) != 0;
@@ -33,7 +35,9 @@ GameScene::Action GameScene::Update()
 
     if (state == StatePlay)
     {
-        playTimer++;
+        //プレイ時間を増やす。倍率を掛けることで、
+        //遅いPCでもクリアタイムが正しくなる
+        playTimer += deltaScale;
     }
 
     return ActionNone;
@@ -140,7 +144,7 @@ void GameScene::ResetGame(
     int blockNum,
     VECTOR& respawnPos,
     int& respawnBlockIndex,
-    int& checkpointMessageTimer
+    float& checkpointMessageTimer
 )
 {
     player.pos = VGet(0, 0, 0);
@@ -167,7 +171,8 @@ void GameScene::ResetGame(
 //timerは残り時間（floatなのはデルタタイム対応のため）
 void GameScene::DrawCheckpointMessage(float checkpointMessageTimer)
 {
-    if (timer <= 0)
+    //残り時間が0以下なら何も描かない
+    if (checkpointMessageTimer <= 0)
     {
         return;
     }
