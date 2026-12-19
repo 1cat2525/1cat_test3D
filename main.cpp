@@ -7,6 +7,7 @@
 #include "AnimationManager.h"
 #include "SkyDome.h"
 #include "GameScene.h"
+#include "Stage.h"
 #include <cmath>
 
 //Windowsアプリの開始地点
@@ -56,81 +57,13 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //ブロックの画像を読み込む
     Block::InitializeTexture();
 
-    //ブロックは最大64個まで置ける
-    const int BLOCK_MAX = 64;
-    Block blocks[BLOCK_MAX];
+    //ステージを作る
+    Stage stage;
+    stage.Initialize();
 
-    //今置いてあるブロックの数（AddBlockで増えていく）
-    int BLOCK_NUM = 0;
-
-    //足場を置く関数
-    //centerX, centerZ : 中心の場所
-    //topY             : 上面の高さ（ここに乗る）
-    //sizeX, sizeZ     : 横と奥行きの大きさ（省略すると100）
-    //thickness        : ブロックの厚み（省略すると100）
-    auto AddBlock = [&](
-        float centerX,
-        float topY,
-        float centerZ,
-        float sizeX = 100.0f,
-        float sizeZ = 100.0f,
-        float thickness = 100.0f
-        )
-        {
-            if (BLOCK_NUM >= BLOCK_MAX)
-            {
-                return;
-            }
-
-            blocks[BLOCK_NUM].minPos = VGet(
-                centerX - sizeX / 2.0f,
-                topY - thickness,
-                centerZ - sizeZ / 2.0f
-            );
-
-            blocks[BLOCK_NUM].maxPos = VGet(
-                centerX + sizeX / 2.0f,
-                topY,
-                centerZ + sizeZ / 2.0f
-            );
-
-            BLOCK_NUM++;
-        };
-
-    //チェックポイント足場を置く関数
-    //AddBlockと同じ書き方で、緑の枠が付く
-    auto AddCheckpoint = [&](
-        float centerX,
-        float topY,
-        float centerZ,
-        float sizeX = 200.0f,
-        float sizeZ = 200.0f
-        )
-        {
-            AddBlock(centerX, topY, centerZ, sizeX, sizeZ);
-
-            //今置いた足場をチェックポイントにする
-            blocks[BLOCK_NUM - 1].isCheckpoint = true;
-        };
-
-    //ここから下がステージ、コース作り。1行で足場が1つ置ける
-    AddBlock(300, 100, 0, 120, 120);  // 1番
-    AddBlock(300, 200, 300);              // 2番
-    AddBlock(0, 300, 300);              // 3番
-    AddCheckpoint(-400, 400, 300);              // 4番 チェックポイント
-    AddBlock(-350, 500, 0);              // 5番
-    AddBlock(-350, 600, -300);              // 6番
-    AddBlock(0, 700, -300);              // 7番
-    AddCheckpoint(350, 800, -300);              // 8番 チェックポイント
-    AddBlock(150, 900, -150, 80, 80);  // 9番
-    AddBlock(-150, 1000, -150, 80, 80);  // 10番
-    AddBlock(-150, 1100, 150, 80, 80);  // 11番
-    AddCheckpoint(200, 1200, 150, 160, 160);  // 12番 チェックポイント
-    AddBlock(0, 1300, 0, 150, 150);  // 13番 ゴール
-
-    //最後に置いた足場がゴールって意味
-    blocks[BLOCK_NUM - 1].isGoal = true;
-    
+    //今までのコードがそのまま使えるように名前を合わせておく
+    Block* blocks = stage.GetBlocks();
+    int BLOCK_NUM = stage.GetBlockNum();
 
     //ライト計算を無効にする
     SetUseLighting(FALSE);
@@ -541,13 +474,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //チェックポイントを踏んだら文字を出す
         if (checkpointMessageTimer > 0)
         {
-            DrawString(
-                550,
-                80,
-                "CHECKPOINT!",
-                GetColor(0, 255, 100)
-            );
-
+            gameScene.DrawCheckpointMessage(checkpointMessageTimer);
             checkpointMessageTimer--;
         }
 

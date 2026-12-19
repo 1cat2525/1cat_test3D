@@ -162,3 +162,34 @@ void GameScene::ResetGame(
     camera.angleY = 0.0f;
     SetMousePoint(960, 540);
 }
+
+void GameScene::DrawCheckpointMessage(int timer) const
+{
+    if (timer <= 0)
+    {
+        return;
+    }
+
+    const char* text = "CHECKPOINT!";
+
+    //画面中央より右寄り
+    int centerX = 1280;
+    int y = 470;
+
+    SetFontSize(72);
+    int width = GetDrawStringWidth(text, (int)strlen(text));
+    int x = centerX - width / 2;
+
+    //文字の後ろに半透明の黒い板
+    SetDrawBlendMode(DX_BLENDMODE_ALPHA, 140);
+    DrawBox(x - 30, y - 20, x + width + 30, y + 95, GetColor(0, 0, 0), TRUE);
+    SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+
+    //影
+    DrawString(x + 4, y + 4, text, GetColor(0, 80, 40));
+
+    //本体
+    DrawString(x, y, text, GetColor(0, 255, 100));
+
+    SetFontSize(16);
+}

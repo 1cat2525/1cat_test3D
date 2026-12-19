@@ -10,24 +10,24 @@ void Player::Initialize()
 //キューブの位置
 void Player::Draw()
 {
-    //当たり判定の可視化
-    DrawCube3D(
-        //下
-        VGet(
-            pos.x - 50,
-            pos.y - 50,
-            pos.z - 50
-        ),
-        //上
-        VGet(
-            pos.x + 50,
-            pos.y + 130,
-            pos.z + 50
-        ),
-        GetColor(255, 255, 255),
-        GetColor(255, 255, 255),
-        FALSE
-    );
+    ////当たり判定の可視化
+    //DrawCube3D(
+    //    //下
+    //    VGet(
+    //        pos.x - 50,
+    //        pos.y - 50,
+    //        pos.z - 50
+    //    ),
+    //    //上
+    //    VGet(
+    //        pos.x + 50,
+    //        pos.y + 130,
+    //        pos.z + 50
+    //    ),
+    //    GetColor(255, 255, 255),
+    //    GetColor(255, 255, 255),
+    //    FALSE
+    //);
 
     //ここから下モデル
     MV1SetPosition(

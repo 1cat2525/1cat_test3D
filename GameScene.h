@@ -46,6 +46,9 @@ public:
     //プレイ中のタイムと操作説明を描く
     void DrawHUD();
 
+    //チェックポイントの文字を描く
+    void DrawCheckpointMessage(int timer) const;
+
     //ゴールに乗ったか調べる
     void CheckGoal(const Player& player, Block blocks[], int blockNum);
 
