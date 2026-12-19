@@ -8,6 +8,7 @@
 #include "SkyDome.h"
 #include "GameScene.h"
 #include "Stage.h"
+#include "MovingWall.h"
 #include <cmath>
 
 //Windowsアプリの開始地点
@@ -60,6 +61,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //ステージを作る
     Stage stage;
     stage.Initialize();
+
+    //動く壁
+    MovingWall movingWall;
+    movingWall.Initialize(VGet(0, 800, -3050), 250, 2.5f);
 
     //今までのコードがそのまま使えるように名前を合わせておく
     Block* blocks = stage.GetBlocks();
@@ -478,6 +483,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             checkpointMessageTimer--;
         }
 
+        //動く壁
+        movingWall.Update();
+        movingWall.PushPlayer(player);
+
         //Spaceキーが押された瞬間だけジャンプする
         static bool oldSpace = false;
 
@@ -509,6 +518,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
         //アニメーションを更新
         player.UpdateAnimation();
+
+        //動く壁
+        movingWall.Draw();
 
         //プレイヤーを描画
         player.Draw();
