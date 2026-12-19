@@ -58,8 +58,21 @@ float FpsControll_GetDeltaScale()
 
     //倍率が極端にならないように制限する
     //（ウィンドウを動かしたときなど、一瞬止まると倍率が跳ね上がるため）
-    if (deltaScale < 0.5f) deltaScale = 0.5f; //速くても半分まで
-    if (deltaScale > 2.0f) deltaScale = 2.0f; //遅くても2倍まで
+    if (deltaScale < 0.5f) deltaScale = 0.5f;
+    if (deltaScale > 2.0f) deltaScale = 2.0f;
+
+    //==================================================
+    // 倍率をなめらかにする
+    // 時間を1ミリ秒単位で測っているため、倍率が毎フレーム
+    // 小さく跳ねて、画面がガクガクして見えてしまう。
+    // 前回の倍率と混ぜることで、跳ねをならす。
+    // 0.8と0.2の割合を変えると、なめらかさが変わる
+    // （0.8を大きくするほどなめらか、ただし反応は遅くなる）
+    //==================================================
+    static float smoothedScale = 1.0f;
+    smoothedScale = smoothedScale * 0.8f + deltaScale * 0.2f;
+
+    return smoothedScale;  
 
     return deltaScale;
 }

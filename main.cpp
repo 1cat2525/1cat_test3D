@@ -253,13 +253,35 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         */
 
 
-        //--------------------------------------
-        //キー入力と移動
-        //--------------------------------------
-        player.MoveForward(camera.angleY, blocks, BLOCK_NUM, deltaScale);
-        player.MoveLeft(camera.angleY, blocks, BLOCK_NUM, deltaScale);
-        player.MoveBack(camera.angleY, blocks, BLOCK_NUM, deltaScale);
-        player.MoveRight(camera.angleY, blocks, BLOCK_NUM, deltaScale);
+    //==================================================
+    // プレイヤー移動
+    // キーを押している方向だけ移動する
+    // （条件がないと4方向全部が実行されて打ち消し合ってしまう）
+    //==================================================
+
+        //Wキー：前に進む
+        if (CheckHitKey(KEY_INPUT_W))
+        {
+            player.MoveForward(camera.angleY, blocks, BLOCK_NUM, deltaScale);
+        }
+
+        //Aキー：左に進む
+        if (CheckHitKey(KEY_INPUT_A))
+        {
+            player.MoveLeft(camera.angleY, blocks, BLOCK_NUM, deltaScale);
+        }
+
+        //Sキー：後ろに進む
+        if (CheckHitKey(KEY_INPUT_S))
+        {
+            player.MoveBack(camera.angleY, blocks, BLOCK_NUM, deltaScale);
+        }
+
+        //Dキー：右に進む
+        if (CheckHitKey(KEY_INPUT_D))
+        {
+            player.MoveRight(camera.angleY, blocks, BLOCK_NUM, deltaScale);
+        }
 
         //11/10に追加
         float moveDirX =

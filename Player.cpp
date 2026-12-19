@@ -229,13 +229,10 @@ void Player::MoveLeft(
     float deltaScale
 )
 {
-    //移動量。デルタタイムの倍率を掛けることで、
-//遅いPCでは1フレームで多めに進み、速さがそろう
-    float moveX =
-        -sinf(angleY) * 5.0f * deltaScale;
-
-    float moveZ =
-        -cosf(angleY) * 5.0f * deltaScale;
+    //左方向の移動量
+    //前方向（-sin, cos）を左に90度回したものが左方向になる
+    float moveX = -cosf(angleY) * 5.0f * deltaScale;
+    float moveZ = -sinf(angleY) * 5.0f * deltaScale;
 
     //移動先のx座標を保存
     float oldX = pos.x;
@@ -288,13 +285,10 @@ void Player::MoveRight(
     float deltaScale
 )
 {
-    //移動量。デルタタイムの倍率を掛けることで、
-    //遅いPCでは1フレームで多めに進み、速さがそろう
-    float moveX =
-        sinf(angleY) * 5.0f * deltaScale;
-
-    float moveZ =
-        cosf(angleY) * 5.0f * deltaScale;
+    //右方向の移動量
+    //前方向（-sin, cos）を右に90度回したものが右方向になる
+    float moveX = cosf(angleY) * 5.0f * deltaScale;
+    float moveZ = sinf(angleY) * 5.0f * deltaScale;
 
     //移動先のx座標を保存
     float oldX = pos.x;
