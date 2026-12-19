@@ -163,7 +163,9 @@ void GameScene::ResetGame(
     SetMousePoint(960, 540);
 }
 
-void GameScene::DrawCheckpointMessage(int timer) const
+//チェックポイントの文字を描く
+//timerは残り時間（floatなのはデルタタイム対応のため）
+void GameScene::DrawCheckpointMessage(float checkpointMessageTimer)
 {
     if (timer <= 0)
     {

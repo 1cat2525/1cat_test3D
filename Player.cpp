@@ -87,32 +87,38 @@ void Player::UpdateRotation()
     playerAngle += diff * 0.2f;
 }
 
-//ジャンプ周り
-void Player::UpdateJump()
+//==================================================
+// ジャンプ中の上下移動
+// deltaScaleはデルタタイムの倍率
+// 上下移動と重力の両方に倍率を掛けることで、
+// 遅いPCでも同じ高さまで跳べるようになる
+// （片方だけに掛けると跳ぶ高さが変わってしまう）
+//==================================================
+void Player::UpdateJump(float deltaScale)
 {
-    //上向きの勢いで移動
-    pos.y += jumpPower;
-
-    //重力
-    if (onBlock == false)
+    //上下に移動する
+    pos.y += jumpPower * deltaScale;
+    if (pos.y > 0.0f || isJump)
     {
-        jumpPower -= 0.5f;
+        //重力で下向きの力を少しずつ増やす
+        jumpPower -= 0.5f * deltaScale;
     }
-}
 
 //Wキー前移動
-void Player::MoveForward(
-    float angleY,
-    Block blocks[],
-    int blockNum,
-    float deltaScale
+    void Player::MoveForward(
+        float angleY,
+        Block blocks[],
+        int blockNum,
+        float deltaScale
 )
 {
+    //移動量。デルタタイムの倍率を掛けることで、
+    //遅いPCでは1フレームで多めに進み、速さがそろう
     float moveX =
-        -sinf(angleY) * 5.0f;
+        -sinf(angleY) * 5.0f * deltaScale;
 
     float moveZ =
-        cosf(angleY) * 5.0f;
+        cosf(angleY) * 5.0f * deltaScale;
 
     float oldX = pos.x;
 
@@ -163,12 +169,13 @@ void Player::MoveBack(
     float deltaScale
 )
 {
-    //X、Zの移動量
+    //移動量。デルタタイムの倍率を掛けることで、
+    //遅いPCでは1フレームで多めに進み、速さがそろう
     float moveX =
-        sinf(angleY) * 5.0f;
+        sinf(angleY) * 5.0f * deltaScale;
 
     float moveZ =
-        -cosf(angleY) * 5.0f;
+        -cosf(angleY) * 5.0f * deltaScale;
 
     //移動先のx座標を保存
     float oldX = pos.x;
@@ -221,11 +228,13 @@ void Player::MoveLeft(
     float deltaScale
 )
 {
+    //移動量。デルタタイムの倍率を掛けることで、
+//遅いPCでは1フレームで多めに進み、速さがそろう
     float moveX =
-        -cosf(angleY) * 5.0f;
+        -sinf(angleY) * 5.0f * deltaScale;
 
     float moveZ =
-        -sinf(angleY) * 5.0f;
+        -cosf(angleY) * 5.0f * deltaScale;
 
     //移動先のx座標を保存
     float oldX = pos.x;
@@ -278,11 +287,13 @@ void Player::MoveRight(
     float deltaScale
 )
 {
+    //移動量。デルタタイムの倍率を掛けることで、
+    //遅いPCでは1フレームで多めに進み、速さがそろう
     float moveX =
-        cosf(angleY) * 5.0f;
+        sinf(angleY) * 5.0f * deltaScale;
 
     float moveZ =
-        sinf(angleY) * 5.0f;
+        cosf(angleY) * 5.0f * deltaScale;
 
     //移動先のx座標を保存
     float oldX = pos.x;
@@ -452,10 +463,9 @@ void Player::SetAnimation(int animModel, int blendFrames)
     }
 }
 
-//==========================================
-//アニメーションの再生時間を更新
-//==========================================
-float Player::AdvanceAnimTime(float time, float totalTime, bool isJumpAnim)
+//アニメーションの時間を進める
+//deltaScaleを掛けることで、遅いPCでも同じ速さで動いて見える
+float Player::AdvanceAnimTime(float time, float totalTime, bool isJumpAnim, float deltaScale)
 {
     if (totalTime <= 0.0f)
     {
@@ -467,7 +477,9 @@ float Player::AdvanceAnimTime(float time, float totalTime, bool isJumpAnim)
         float stopTime = totalTime * jumpStopRate;
         if (time < stopTime)
         {
-            time += 1.0f;
+            //アニメーションの時間を進める（倍率を掛ける）
+            time += 1.0f * deltaScale;
+
             if (time > stopTime)
             {
                 time = stopTime;
@@ -476,7 +488,9 @@ float Player::AdvanceAnimTime(float time, float totalTime, bool isJumpAnim)
     }
     else
     {
-        time += 1.0f;
+        //アニメーションの時間を進める（倍率を掛ける）
+        time += 1.0f * deltaScale;
+
         if (time >= totalTime)
         {
             time -= totalTime;
@@ -486,7 +500,9 @@ float Player::AdvanceAnimTime(float time, float totalTime, bool isJumpAnim)
     return time;
 }
 
-void Player::UpdateAnimation()
+//アニメーション全体を進める
+//deltaScaleはデルタタイムの倍率
+void Player::UpdateAnimation(float deltaScale)
 {
     if (attachIndex == -1)
     {
@@ -496,7 +512,10 @@ void Player::UpdateAnimation()
     // 現在のアニメーションを進める
     float totalTime =
         MV1GetAttachAnimTotalTime(modelHandle, attachIndex);
-    animTime = AdvanceAnimTime(animTime, totalTime, currentIsJumpAnimation);
+
+    //今のアニメーションの時間を進める
+    animTime = AdvanceAnimTime(animTime, totalTime, currentIsJump, deltaScale);
+
     MV1SetAttachAnimTime(modelHandle, attachIndex, animTime);
 
     if (prevAttachIndex == -1)
@@ -508,11 +527,15 @@ void Player::UpdateAnimation()
     // （ジャンプアニメなら停止ポーズのままフェードアウトする）
     float prevTotalTime =
         MV1GetAttachAnimTotalTime(modelHandle, prevAttachIndex);
-    prevAnimTime = AdvanceAnimTime(prevAnimTime, prevTotalTime, prevIsJumpAnimation);
+
+    //前のアニメーションの時間も進める（ブレンド用）
+    prevAnimTime = AdvanceAnimTime(prevAnimTime, prevTotalTime, prevIsJump, deltaScale);
+
     MV1SetAttachAnimTime(modelHandle, prevAttachIndex, prevAnimTime);
 
-    // ブレンドを進める
-    blendRate += blendSpeed;
+    //ブレンド（アニメーションの切り替え）を進める
+    //倍率を掛けることで、切り替えの速さがそろう
+    blendRate += blendSpeed * deltaScale;
 
     if (blendRate >= 1.0f)
     {

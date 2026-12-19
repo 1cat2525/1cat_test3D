@@ -47,7 +47,8 @@ public:
     void DrawHUD();
 
     //チェックポイントの文字を描く
-    void DrawCheckpointMessage(int timer) const;
+    //timerは残り時間（floatなのはデルタタイム対応のため）
+    void DrawCheckpointMessage(float checkpointMessageTimer);
 
     //ゴールに乗ったか調べる
     void CheckGoal(const Player& player, Block blocks[], int blockNum);
@@ -60,7 +61,7 @@ public:
         int blockNum,
         VECTOR& respawnPos,
         int& respawnBlockIndex,
-        int& checkpointMessageTimer
+        float& checkpointMessageTimer
     );
 
 private:

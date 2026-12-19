@@ -8,7 +8,11 @@ class MovingWall
 public:
     //center: 壁の中心 / rangeX: 左右に動く範囲 / speed: 速さ
     void Initialize(VECTOR center, float rangeX, float speed);
-    void Update();
+
+    //壁を動かす
+    //deltaScaleはデルタタイムの倍率（60FPSで1.0）
+    void Update(float deltaScale);
+
     void Draw();
 
     //壁に当たったプレイヤーを押し出す

@@ -62,6 +62,10 @@ public:
     //ジャンプ
     void Jump();
 
+    //ジャンプ中の上下移動
+    //deltaScaleはデルタタイムの倍率（60FPSで1.0）
+    void UpdateJump(float deltaScale);
+
     //上からブロックに乗ったか？
     void CheckLanding(
         Block blocks[],
@@ -97,10 +101,11 @@ public:
 
     // blendFrames: 何フレームかけて切り替えるか（60fpsで10フレーム≒0.17秒）
     void SetAnimation(int animModel, int blendFrames = 10);
-    void UpdateAnimation();
 
-    // アニメーション時間を1フレーム進める（ジャンプは停止位置で止まる）
-    float AdvanceAnimTime(float time, float totalTime, bool isJumpAnim);
+    //アニメーションを進める
+    //deltaScaleはデルタタイムの倍率（60FPSで1.0）
+    void UpdateAnimation(float deltaScale);
+    float AdvanceAnimTime(float time, float totalTime, bool isJumpAnim, float deltaScale);
 
     //ジャンプアニメーションを再生中か
     bool isJumpAnimation = false;

@@ -108,8 +108,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //今有効なチェックポイントの番号（-1 = まだ踏んでいない）
     int respawnBlockIndex = -1;
 
-    //「CHECKPOINT!」を表示する時間
-    int checkpointMessageTimer = 0;
+    //チェックポイント文字を表示する残り時間
+    //120は「60FPSで約2秒」という意味
+    //floatにするのは、デルタタイムの倍率で少しずつ減らすため
+    float checkpointMessageTimer = 0;
 
     //タイトル／クリア画面の担当
     GameScene gameScene;
@@ -124,19 +126,21 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //メインループ
     //==========================================
     
-    //==================================================
-    // デルタタイムの倍率を取得する
-    // 60FPSなら1.0、遅いPCでは大きくなる
-    // この倍率を移動やジャンプに掛けることで、
-    // PCの速さに関係なく同じ速さで動くようになる
-    //==================================================
-    float deltaScale = FpsControll_GetDeltaScale();
+    
 
     //タイトル画面用にカメラを1回だけ合わせておく
     camera.Update(player.pos);
 
     while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
     {
+        //==================================================
+        // デルタタイムの倍率を取得する
+        // 60FPSなら1.0、遅いPCでは大きくなる
+        // この倍率を移動やジャンプに掛けることで、
+        // PCの速さに関係なく同じ速さで動くようになる
+        //==================================================
+        float deltaScale = FpsControll_GetDeltaScale();
+
         player.onBlock = false;
 
         //移動前の位置を保存
@@ -252,45 +256,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //--------------------------------------
         //キー入力と移動
         //--------------------------------------
-        //Wキーで前
-        if (CheckHitKey(KEY_INPUT_W))
-        {
-            player.MoveForward(
-                camera.angleY,
-                blocks,
-                BLOCK_NUM
-            );
-        }
-
-        //Aキーで左
-        if (CheckHitKey(KEY_INPUT_A))
-        {
-            player.MoveLeft(
-                camera.angleY,
-                blocks,
-                BLOCK_NUM
-            );
-        }
-
-        //Sキーで後ろ
-        if (CheckHitKey(KEY_INPUT_S))
-        {
-            player.MoveBack(
-                camera.angleY,
-                blocks,
-                BLOCK_NUM
-            );
-        }
-
-        //Dキーで右
-        if (CheckHitKey(KEY_INPUT_D))
-        {
-            player.MoveRight(
-                camera.angleY,
-                blocks,
-                BLOCK_NUM
-            );
-        }
+        player.MoveForward(camera.angleY, blocks, BLOCK_NUM, deltaScale);
+        player.MoveLeft(camera.angleY, blocks, BLOCK_NUM, deltaScale);
+        player.MoveBack(camera.angleY, blocks, BLOCK_NUM, deltaScale);
+        player.MoveRight(camera.angleY, blocks, BLOCK_NUM, deltaScale);
 
         //11/10に追加
         float moveDirX =
@@ -355,8 +324,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //y座標の保存
         float oldY = player.pos.y;
 
-        //ジャンプの呼び出し
-        player.UpdateJump();
+        //ジャンプの上下移動（deltaScaleを渡す）
+        player.UpdateJump(deltaScale);
 
         //天井判定
         player.CheckCeiling(
@@ -489,11 +458,15 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         if (checkpointMessageTimer > 0)
         {
             gameScene.DrawCheckpointMessage(checkpointMessageTimer);
-            checkpointMessageTimer--;
+            
+            //残り時間を減らす。倍率を掛けることで、
+            //遅いPCでも約2秒で消える
+            checkpointMessageTimer -= deltaScale;
         }
 
-        //動く壁
-        movingWall.Update();
+        //動く壁を更新する（deltaScaleを渡す）
+        movingWall.Update(deltaScale);
+
         movingWall.PushPlayer(player);
 
         //Spaceキーが押された瞬間だけジャンプする
@@ -525,8 +498,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //モデルの位置を更新
         player.UpdateModelPosition();
 
-        //アニメーションを更新
-        player.UpdateAnimation();
+        //アニメーションを進める（deltaScaleを渡す）
+        player.UpdateAnimation(deltaScale);
 
         //動く壁
         movingWall.Draw();
