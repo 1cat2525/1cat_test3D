@@ -124,6 +124,14 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //メインループ
     //==========================================
     
+    //==================================================
+    // デルタタイムの倍率を取得する
+    // 60FPSなら1.0、遅いPCでは大きくなる
+    // この倍率を移動やジャンプに掛けることで、
+    // PCの速さに関係なく同じ速さで動くようになる
+    //==================================================
+    float deltaScale = FpsControll_GetDeltaScale();
+
     //タイトル画面用にカメラを1回だけ合わせておく
     camera.Update(player.pos);
 
@@ -459,8 +467,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             CheckHitKey(KEY_INPUT_R) != 0;
 
         bool fallTooFar =
-            respawnBlockIndex != -1 &&
-            player.pos.y < blocks[respawnBlockIndex].maxPos.y - 250.0f;
+            (respawnBlockIndex != -1 &&
+                player.pos.y < blocks[respawnBlockIndex].maxPos.y - 250.0f) ||
+            player.pos.y < -200.0f;
 
         if ((rNow && !oldR) || fallTooFar)
         {

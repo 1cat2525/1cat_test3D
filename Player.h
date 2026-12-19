@@ -48,32 +48,16 @@ public:
     void Draw();
 
     //Wキー前移動
-    void MoveForward(
-        float angleY,
-        Block blocks[],
-        int blockNum
-    );
+    void MoveForward(float cameraAngleY, Block* blocks, int blockNum, float deltaScale);
 
     //Sキー後ろ移動
-    void MoveBack(
-        float angleY,
-        Block blocks[],
-        int blockNum
-    );
+    void MoveBack(float cameraAngleY, Block* blocks, int blockNum, float deltaScale);
 
     //Aキー左移動
-    void MoveLeft(
-        float angleY,
-        Block blocks[],
-        int blockNum
-    );
+    void MoveLeft(float cameraAngleY, Block* blocks, int blockNum, float deltaScale);
 
     //Dキー右移動
-    void MoveRight(
-        float angleY,
-        Block blocks[],
-        int blockNum
-    );
+    void MoveRight(float cameraAngleY, Block* blocks, int blockNum, float deltaScale);
 
     //ジャンプ
     void Jump();

@@ -10,24 +10,24 @@ void Player::Initialize()
 //キューブの位置
 void Player::Draw()
 {
-    ////当たり判定の可視化
-    //DrawCube3D(
-    //    //下
-    //    VGet(
-    //        pos.x - 50,
-    //        pos.y - 50,
-    //        pos.z - 50
-    //    ),
-    //    //上
-    //    VGet(
-    //        pos.x + 50,
-    //        pos.y + 130,
-    //        pos.z + 50
-    //    ),
-    //    GetColor(255, 255, 255),
-    //    GetColor(255, 255, 255),
-    //    FALSE
-    //);
+    //当たり判定の可視化
+    DrawCube3D(
+        //下
+        VGet(
+            pos.x - 50,
+            pos.y - 50,
+            pos.z - 50
+        ),
+        //上
+        VGet(
+            pos.x + 50,
+            pos.y + 130,
+            pos.z + 50
+        ),
+        GetColor(255, 255, 255),
+        GetColor(255, 255, 255),
+        FALSE
+    );
 
     //ここから下モデル
     MV1SetPosition(
@@ -98,23 +98,14 @@ void Player::UpdateJump()
     {
         jumpPower -= 0.5f;
     }
-
-    //地面
-    if (pos.y <= 0.0f)
-    {
-        pos.y = 0.0f;
-
-        jumpPower = 0.0f;
-
-        isJump = false;
-    }
 }
 
 //Wキー前移動
 void Player::MoveForward(
     float angleY,
     Block blocks[],
-    int blockNum
+    int blockNum,
+    float deltaScale
 )
 {
     float moveX =
@@ -168,7 +159,8 @@ void Player::MoveForward(
 void Player::MoveBack(
     float angleY,
     Block blocks[],
-    int blockNum
+    int blockNum,
+    float deltaScale
 )
 {
     //X、Zの移動量
@@ -225,7 +217,8 @@ void Player::MoveBack(
 void Player::MoveLeft(
     float angleY,
     Block blocks[],
-    int blockNum
+    int blockNum,
+    float deltaScale
 )
 {
     float moveX =
@@ -281,7 +274,8 @@ void Player::MoveLeft(
 void Player::MoveRight(
     float angleY,
     Block blocks[],
-    int blockNum
+    int blockNum,
+    float deltaScale
 )
 {
     float moveX =
