@@ -98,11 +98,11 @@ void Player::UpdateJump(float deltaScale)
 {
     //上下に移動する
     pos.y += jumpPower * deltaScale;
-    if (pos.y > 0.0f || isJump)
-    {
-        //重力で下向きの力を少しずつ増やす
-        jumpPower -= 0.5f * deltaScale;
-    }
+
+    //重力はいつでも働かせる
+    //（高さ0の場所だけ重力が止まると、リス地で空中を歩けてしまう）
+    //足場に乗っているときは、着地判定でjumpPowerが0に戻る
+    jumpPower -= 0.5f * deltaScale;
 }
 
 //Wキー前移動

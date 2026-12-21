@@ -14,9 +14,9 @@ void SoundManager::Initialize()
 
     //音量を調整する（255が最大）
     //BGMはうるさくならないよう小さめ、効果音は普通くらい
-    if (bgm != -1) ChangeVolumeSoundMem(90, bgm);
-    if (jumpSe != -1) ChangeVolumeSoundMem(180, jumpSe);
-    if (goalSe != -1) ChangeVolumeSoundMem(220, goalSe);
+    if (bgm != -1) ChangeVolumeSoundMem(150, bgm);
+    if (jumpSe != -1) ChangeVolumeSoundMem(120, jumpSe);
+    if (goalSe != -1) ChangeVolumeSoundMem(120, goalSe);
     if (stepSe != -1) ChangeVolumeSoundMem(120, stepSe);
 }
 
