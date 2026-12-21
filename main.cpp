@@ -133,6 +133,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //タイトル／クリア画面の担当
     GameScene gameScene;
 
+    //タイトル画面の担当
+    TitleScreen titleScreen;
+    titleScreen.Initialize();
+
     ////アイドル状態の時
     //anim.SetAnimation(0);
 
