@@ -189,7 +189,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
             if (gameScene.IsTitle())
             {
-                gameScene.DrawTitle();
+                titleScreen.Draw();
             }
             else
             {
@@ -414,10 +414,13 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //動く足場の上に立っていたら、接地状態にする
         //（これがないと足場の上でジャンプできない）
         Block* platformBlock = movingPlatform.GetBlock();
-        if (player.pos.x > platformBlock->minPos.x &&
-            player.pos.x < platformBlock->maxPos.x &&
-            player.pos.z > platformBlock->minPos.z &&
-            player.pos.z < platformBlock->maxPos.z &&
+
+        //体の幅（±50）まで含めて判定する
+        //（中心だけで見ると、端に立ったときに落ちてしまう）
+        if (player.pos.x + 50 > platformBlock->minPos.x &&
+            player.pos.x - 50 < platformBlock->maxPos.x &&
+            player.pos.z + 50 > platformBlock->minPos.z &&
+            player.pos.z - 50 < platformBlock->maxPos.z &&
             player.pos.y > platformBlock->maxPos.y + 40 &&
             player.pos.y < platformBlock->maxPos.y + 60)
         {

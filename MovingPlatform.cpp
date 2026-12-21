@@ -1,18 +1,18 @@
-#include "MovingPlatform.h"
+ï»¿#include "MovingPlatform.h"
 
 //==================================================
-// ‰Šú‰»
+// åˆæœŸåŒ–
 //==================================================
 void MovingPlatform::Initialize(VECTOR minPos, VECTOR maxPos, float rangeX_, float speed_)
 {
-    //‘«ê‚ÌˆÊ’u‚Æ‘å‚«‚³‚ðŒˆ‚ß‚é
+    //è¶³å ´ã®ä½ç½®ã¨å¤§ãã•ã‚’æ±ºã‚ã‚‹
     block.minPos = minPos;
     block.maxPos = maxPos;
     block.isCheckpoint = false;
     block.isActiveCheckpoint = false;
     block.isGoal = false;
 
-    //’†S‚ÌXÀ•W‚ðŠo‚¦‚Ä‚¨‚­i‰•œ‚ÌŠî€‚É‚È‚éj
+    //ä¸­å¿ƒã®Xåº§æ¨™ã‚’è¦šãˆã¦ãŠãï¼ˆå¾€å¾©ã®åŸºæº–ã«ãªã‚‹ï¼‰
     startCenterX = (minPos.x + maxPos.x) / 2.0f;
 
     rangeX = rangeX_;
@@ -21,37 +21,38 @@ void MovingPlatform::Initialize(VECTOR minPos, VECTOR maxPos, float rangeX_, flo
 }
 
 //==================================================
-// ‘«ê‚ð“®‚©‚·
-// æ‚Á‚Ä‚¢‚éƒvƒŒƒCƒ„[‚ÍA‘«ê‚Æ“¯‚¶‚¾‚¯ˆê‚É“®‚©‚·
+// è¶³å ´ã‚’å‹•ã‹ã™
+// ä¹—ã£ã¦ã„ã‚‹ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¯ã€è¶³å ´ã¨åŒã˜ã ã‘ä¸€ç·’ã«å‹•ã‹ã™
 //==================================================
 void MovingPlatform::Update(float deltaScale, Player& player)
 {
-    //¡ƒtƒŒ[ƒ€‚É‘«ê‚ª“®‚­—Ê
+    //ä»Šãƒ•ãƒ¬ãƒ¼ãƒ ã«è¶³å ´ãŒå‹•ãé‡
     float moveX = speed * direction * deltaScale;
 
     //--------------------------------------------------
-    // ƒvƒŒƒCƒ„[‚ª‘«ê‚Éæ‚Á‚Ä‚¢‚é‚©’²‚×‚é
-    // EX‚ÆZ‚ª‘«ê‚Ì”ÍˆÍ‚Ì’†‚É‚ ‚é
-    // EY‚ª‘«ê‚Ìã–Ê‚Ì­‚µã‚É‚ ‚éi—§‚Á‚Ä‚¢‚é‚‚³j
+    // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãŒè¶³å ´ã«ä¹—ã£ã¦ã„ã‚‹ã‹èª¿ã¹ã‚‹
+    // ãƒ»Xã¨ZãŒè¶³å ´ã®ç¯„å›²ã®ä¸­ã«ã‚ã‚‹
+    // ãƒ»YãŒè¶³å ´ã®ä¸Šé¢ã®å°‘ã—ä¸Šã«ã‚ã‚‹ï¼ˆç«‹ã£ã¦ã„ã‚‹é«˜ã•ï¼‰
     //--------------------------------------------------
+    //ä½“ã®å¹…ï¼ˆÂ±50ï¼‰ã¾ã§å«ã‚ã¦åˆ¤å®šã™ã‚‹
     bool onPlatform =
-        player.pos.x > block.minPos.x && player.pos.x < block.maxPos.x &&
-        player.pos.z > block.minPos.z && player.pos.z < block.maxPos.z &&
+        player.pos.x + 50 > block.minPos.x && player.pos.x - 50 < block.maxPos.x &&
+        player.pos.z + 50 > block.minPos.z && player.pos.z - 50 < block.maxPos.z &&
         player.pos.y > block.maxPos.y + 40 &&
         player.pos.y < block.maxPos.y + 60;
 
-    //æ‚Á‚Ä‚¢‚½‚çAƒvƒŒƒCƒ„[‚à“¯‚¶‚¾‚¯‰^‚Ô
+    //ä¹—ã£ã¦ã„ãŸã‚‰ã€ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚‚åŒã˜ã ã‘é‹ã¶
     if (onPlatform)
     {
         player.pos.x += moveX;
     }
 
-    //‘«ê‚ð“®‚©‚·
+    //è¶³å ´ã‚’å‹•ã‹ã™
     block.minPos.x += moveX;
     block.maxPos.x += moveX;
 
     //--------------------------------------------------
-    // ’[‚Ü‚Å—ˆ‚½‚çŒü‚«‚ð•Ï‚¦‚é
+    // ç«¯ã¾ã§æ¥ãŸã‚‰å‘ãã‚’å¤‰ãˆã‚‹
     //--------------------------------------------------
     float centerX = (block.minPos.x + block.maxPos.x) / 2.0f;
 
@@ -66,7 +67,7 @@ void MovingPlatform::Update(float deltaScale, Player& player)
 }
 
 //==================================================
-// ‘«ê‚ð•`‚­
+// è¶³å ´ã‚’æã
 //==================================================
 void MovingPlatform::Draw()
 {
@@ -74,7 +75,7 @@ void MovingPlatform::Draw()
 }
 
 //==================================================
-// ‘«ê‚ÌBlock‚ð•Ô‚·
+// è¶³å ´ã®Blockã‚’è¿”ã™
 //==================================================
 Block* MovingPlatform::GetBlock()
 {

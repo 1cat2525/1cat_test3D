@@ -25,11 +25,10 @@ public:
     //ジャンプ中
     bool isJump = false;
 
-    //向き
-    float playerAngle = 0.0f;
-
-    //向きたい方向
-    float targetAngle = 0.0f;
+    //ゲーム開始時は真反対（180度）を向く
+    //DX_PI_Fは180度を表す
+    float playerAngle = DX_PI_F;
+    float targetAngle = DX_PI_F;
 
     //モデル
     int modelHandle = -1;

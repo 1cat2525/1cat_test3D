@@ -162,8 +162,14 @@ void GameScene::ResetGame(
     }
 
     playTimer = 0;
+
     camera.angleX = 0.0f;
-    camera.angleY = 0.0f;
+    camera.angleY = DX_PI_F;
+
+    //リトライ時も開始時と同じ向きにする
+    player.playerAngle = DX_PI_F;
+    player.targetAngle = DX_PI_F;
+
     SetMousePoint(960, 540);
 }
 

@@ -1,20 +1,21 @@
-#pragma once
+ï»¿#pragma once
 #include "DxLib.h"
 
 class Camera
 {
 public:
 
-    //ƒJƒƒ‰‚Ì‰ñ“]Šp“x(‰¡H)
-    float angleY = 0.0f;
+    //ã‚«ãƒ¡ãƒ©ã®å›è»¢è§’åº¦(æ¨ªï¼Ÿ)
+    //ã‚²ãƒ¼ãƒ é–‹å§‹æ™‚ã¯çœŸåå¯¾ï¼ˆ180åº¦ï¼‰ã‚’å‘ã
+    float angleY = DX_PI_F;
 
-    //ã‰º‰ñ“]
+    //ä¸Šä¸‹å›è»¢
     float angleX = 0.0f;
 
-    //‘OƒtƒŒ[ƒ€‚Ìƒ}ƒEƒXXÀ•W
+    //å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã®ãƒã‚¦ã‚¹Xåº§æ¨™
     int oldMouseX = 0;
 
-    //‘OƒtƒŒ[ƒ€‚Ìƒ}ƒEƒXYÀ•W
+    //å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã®ãƒã‚¦ã‚¹Yåº§æ¨™
     int oldMouseY = 0;
 
     void Update(VECTOR targetPos);
