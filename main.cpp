@@ -10,6 +10,7 @@
 #include "Stage.h"
 #include "MovingWall.h"
 #include "MovingPlatform.h"
+#include "TitleScreen.h"
 #include <cmath>
 
 //Windowsアプリの開始地点
