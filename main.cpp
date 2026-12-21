@@ -11,6 +11,7 @@
 #include "MovingWall.h"
 #include "MovingPlatform.h"
 #include "TitleScreen.h"
+#include "SoundManager.h"
 #include <cmath>
 
 //Windowsアプリの開始地点
@@ -137,11 +138,16 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     TitleScreen titleScreen;
     titleScreen.Initialize();
 
-    ////アイドル状態の時
-    //anim.SetAnimation(0);
+    //効果音とBGMの担当
+    SoundManager sound;
+    sound.Initialize();
+    sound.PlayBgm();
 
-    ////移動してるとき
-    //anim.SetAnimation(1);
+    //ゴール音を1回だけ鳴らすための印
+    bool goalSoundPlayed = false;
+
+    //足音の間隔を数えるタイマー
+    float stepTimer = 0.0f;
 
     //==========================================
     //メインループ
@@ -175,6 +181,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         {
             gameScene.ResetGame(player, camera, blocks, BLOCK_NUM,
                 respawnPos, respawnBlockIndex, checkpointMessageTimer);
+
+            goalSoundPlayed = false;
         }
 
         if (!gameScene.IsPlaying())
@@ -498,6 +506,13 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //ゴールに乗ったらクリア
         gameScene.CheckGoal(player, blocks, BLOCK_NUM);
 
+        //クリア画面になった瞬間に、ゴール音を1回だけ鳴らす
+        if (!gameScene.IsPlaying() && !gameScene.IsTitle() && !goalSoundPlayed)
+        {
+            sound.PlayGoal();
+            goalSoundPlayed = true;
+        }
+
         //チェックポイントに戻る（Rキー、または落ちすぎたとき自動）
         static bool oldR = false;
 
@@ -536,6 +551,26 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //動く壁を更新する（deltaScaleを渡す）
         movingWall.Update(deltaScale);
 
+        //歩いている間、一定間隔で足音を鳴らす
+        //WASDのどれかを押していて、足場の上にいるときだけ
+        if ((CheckHitKey(KEY_INPUT_W) || CheckHitKey(KEY_INPUT_A) ||
+            CheckHitKey(KEY_INPUT_S) || CheckHitKey(KEY_INPUT_D)) &&
+            player.onBlock)
+        {
+            stepTimer -= deltaScale;
+
+            //20フレーム（約0.33秒）ごとに1回鳴らす
+            if (stepTimer <= 0.0f)
+            {
+                sound.PlayStep();
+                stepTimer = 20.0f;
+            }
+        }
+        else
+        {
+            stepTimer = 0.0f;
+        }
+
         //動く足場を更新する（乗っているプレイヤーも一緒に運ぶ）
         movingPlatform.Update(deltaScale, player);
 
@@ -554,6 +589,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             {
                 //ジャンプ開始
                 player.Jump();
+
+                //ジャンプ音を鳴らす
+                sound.PlayJump();
 
                 //ジャンプアニメーションを設定
                 player.SetJumpAnimation(true);
