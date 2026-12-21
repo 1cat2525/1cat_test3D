@@ -83,6 +83,24 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         2.0f                    //速さ
     );
 
+    //==================================================
+    // 動く足場2（延長区間・高さ1800）
+    // 左右に往復する。乗って運ばれて次の足場へ
+    //==================================================
+    MovingPlatform movingPlatform2;
+    movingPlatform2.Initialize(
+        VGet(-100, 1700, -7200), //足場の最小座標
+        VGet(100, 1800, -7000),  //足場の最大座標（上面は高さ1800）
+        200,                     //左右に動く範囲
+        2.0f                     //速さ
+    );
+
+    //==================================================
+    // 動く壁2（延長区間・高さ2300の足場）
+    // 左右に動いて、乗っているプレイヤーを押し出す
+    //==================================================
+    MovingWall movingWall2;
+    movingWall2.Initialize(VGet(650, 1700, -6600), 200, 2.5f);
 
     //今までのコードがそのまま使えるように名前を合わせておく
     Block* blocks = stage.GetBlocks();
@@ -441,6 +459,24 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             player.isJump = false;
         }
 
+        //動く足場2にも着地できるようにする
+        player.CheckLanding(movingPlatform2.GetBlock(), 1, oldY);
+
+        //動く足場2の上に立っていたら、接地状態にする
+        Block* platformBlock2 = movingPlatform2.GetBlock();
+        if (player.pos.x + 50 > platformBlock2->minPos.x &&
+            player.pos.x - 50 < platformBlock2->maxPos.x &&
+            player.pos.z + 50 > platformBlock2->minPos.z &&
+            player.pos.z - 50 < platformBlock2->maxPos.z &&
+            player.pos.y > platformBlock2->maxPos.y + 40 &&
+            player.pos.y < platformBlock2->maxPos.y + 60)
+        {
+            player.pos.y = platformBlock2->maxPos.y + 50;
+            player.onBlock = true;
+            player.jumpPower = 0.0f;
+            player.isJump = false;
+        }
+
         //ブロックの上に立っている判定。
         //ブロックの上に乗ってもすり抜けない
         for (int i = 0; i < BLOCK_NUM; i++)
@@ -551,6 +587,11 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //動く壁を更新する（deltaScaleを渡す）
         movingWall.Update(deltaScale);
 
+        //延長区間のギミックを更新する
+        movingPlatform2.Update(deltaScale, player);
+        movingWall2.Update(deltaScale);
+        movingWall2.PushPlayer(player);
+
         //歩いている間、一定間隔で足音を鳴らす
         //WASDのどれかを押していて、足場の上にいるときだけ
         if ((CheckHitKey(KEY_INPUT_W) || CheckHitKey(KEY_INPUT_A) ||
@@ -613,6 +654,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
         //動く壁
         movingWall.Draw();
+
+        //延長区間のギミックを描く
+        movingPlatform2.Draw();
+        movingWall2.Draw();
 
         //動く足場を描く
         movingPlatform.Draw();

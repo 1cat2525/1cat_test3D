@@ -7,7 +7,7 @@
 //==================================================
 void SoundManager::Initialize()
 {
-    bgm = LoadSoundMem("Assets/Sound/muse/bgm.wav");
+    bgm = LoadSoundMem("Assets/Sound/muse/bgam.wav");
     jumpSe = LoadSoundMem("Assets/Sound/muse/jump.wav");
     goalSe = LoadSoundMem("Assets/Sound/muse/goal.wav");
     stepSe = LoadSoundMem("Assets/Sound/muse/step.wav");
