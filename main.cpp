@@ -9,6 +9,7 @@
 #include "GameScene.h"
 #include "Stage.h"
 #include "MovingWall.h"
+#include "MovingPlatform.h"
 #include <cmath>
 
 //Windowsアプリの開始地点
@@ -65,6 +66,21 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     //動く壁
     MovingWall movingWall;
     movingWall.Initialize(VGet(0, 800, -3050), 250, 2.5f);
+
+    //==================================================
+    // 動く足場を作る
+    // 一本橋の後のチェックポイント（高さ800）の次に置く
+    // 左右に往復するので、乗って右へ運ばれてから
+    // 高さ1000の足場へ跳ぶ
+    //==================================================
+    MovingPlatform movingPlatform;
+    movingPlatform.Initialize(
+        VGet(-100, 800, -4350), //足場の最小座標
+        VGet(100, 900, -4150),  //足場の最大座標（上面は高さ900）
+        250,                    //左右に動く範囲（中心Xが-250から250まで）
+        2.0f                    //速さ
+    );
+
 
     //今までのコードがそのまま使えるように名前を合わせておく
     Block* blocks = stage.GetBlocks();
@@ -386,6 +402,29 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             oldY
         );
 
+        //動く足場にも着地できるようにする
+        //（足場はblocksの配列に入っていないので、別に判定する）
+        player.CheckLanding(movingPlatform.GetBlock(), 1, oldY);
+
+        //動く足場の上に立っていたら、接地状態にする
+        //（これがないと足場の上でジャンプできない）
+        Block* platformBlock = movingPlatform.GetBlock();
+        if (player.pos.x > platformBlock->minPos.x &&
+            player.pos.x < platformBlock->maxPos.x &&
+            player.pos.z > platformBlock->minPos.z &&
+            player.pos.z < platformBlock->maxPos.z &&
+            player.pos.y > platformBlock->maxPos.y + 40 &&
+            player.pos.y < platformBlock->maxPos.y + 60)
+        {
+            player.pos.y = platformBlock->maxPos.y + 50;
+            player.onBlock = true;
+
+            //重力でたまった落下の力をリセットする
+            //（これがないと、乗っている間に落下速度が増え続けて、少ししたら足場をすり抜けて落ちてしまう）
+            player.jumpPower = 0.0f;
+            player.isJump = false;
+        }
+
         //ブロックの上に立っている判定。
         //ブロックの上に乗ってもすり抜けない
         for (int i = 0; i < BLOCK_NUM; i++)
@@ -489,6 +528,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //動く壁を更新する（deltaScaleを渡す）
         movingWall.Update(deltaScale);
 
+        //動く足場を更新する（乗っているプレイヤーも一緒に運ぶ）
+        movingPlatform.Update(deltaScale, player);
+
         movingWall.PushPlayer(player);
 
         //Spaceキーが押された瞬間だけジャンプする
@@ -525,6 +567,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
         //動く壁
         movingWall.Draw();
+
+        //動く足場を描く
+        movingPlatform.Draw();
 
         //プレイヤーを描画
         player.Draw();

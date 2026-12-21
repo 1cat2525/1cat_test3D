@@ -1,4 +1,4 @@
-#include "MovingWall.h"
+ï»¿#include "MovingWall.h"
 
 void MovingWall::Initialize(VECTOR center_, float rangeX_, float speed_)
 {
@@ -10,13 +10,13 @@ void MovingWall::Initialize(VECTOR center_, float rangeX_, float speed_)
 }
 
 //==================================================
-// •Ç‚ğ¶‰E‚É“®‚©‚·
-// deltaScale‚ğŠ|‚¯‚é‚±‚Æ‚ÅA’x‚¢PC‚Å‚à•Ç‚Ì‘¬‚³‚ª•Ï‚í‚ç‚È‚¢
+// å£ã‚’å·¦å³ã«å‹•ã‹ã™
+// deltaScaleã‚’æ›ã‘ã‚‹ã“ã¨ã§ã€é…ã„PCã§ã‚‚å£ã®é€Ÿã•ãŒå¤‰ã‚ã‚‰ãªã„
 //==================================================
 void MovingWall::Update(float deltaScale)
 {
-    //•Ç‚ğˆÚ“®‚³‚¹‚é
-    //deltaScale‚ğŠ|‚¯‚é‚±‚Æ‚ÅA’x‚¢PC‚Å‚à•Ç‚Ì‘¬‚³‚ª•Ï‚í‚ç‚È‚¢
+    //å£ã‚’ç§»å‹•ã•ã›ã‚‹
+    //deltaScaleã‚’æ›ã‘ã‚‹ã“ã¨ã§ã€é…ã„PCã§ã‚‚å£ã®é€Ÿã•ãŒå¤‰ã‚ã‚‰ãªã„
     center.x += speed * direction * deltaScale;
 
     if (center.x > startX + rangeX)
@@ -36,10 +36,10 @@ void MovingWall::Draw()
     VECTOR minPos = VGet(center.x - size.x / 2, center.y - size.y / 2, center.z - size.z / 2);
     VECTOR maxPos = VGet(center.x + size.x / 2, center.y + size.y / 2, center.z + size.z / 2);
 
-    //Ô‚¢•Ç
+    //èµ¤ã„å£
     DrawCube3D(minPos, maxPos, GetColor(220, 60, 60), GetColor(120, 20, 20), TRUE);
 
-    //‰©F‚¢˜g‚Å–Ú—§‚½‚¹‚é
+    //é»„è‰²ã„æ ã§ç›®ç«‹ãŸã›ã‚‹
     DrawLine3D(VGet(minPos.x, minPos.y, minPos.z), VGet(maxPos.x, minPos.y, minPos.z), GetColor(255, 220, 0));
     DrawLine3D(VGet(minPos.x, maxPos.y, minPos.z), VGet(maxPos.x, maxPos.y, minPos.z), GetColor(255, 220, 0));
     DrawLine3D(VGet(minPos.x, minPos.y, maxPos.z), VGet(maxPos.x, minPos.y, maxPos.z), GetColor(255, 220, 0));
@@ -51,21 +51,49 @@ void MovingWall::PushPlayer(Player& player)
     VECTOR minPos = VGet(center.x - size.x / 2, center.y - size.y / 2, center.z - size.z / 2);
     VECTOR maxPos = VGet(center.x + size.x / 2, center.y + size.y / 2, center.z + size.z / 2);
 
-    //ƒvƒŒƒCƒ„[‚Ì“–‚½‚è”»’èi‰¡}50A‰º-50Aã+130j
+    //ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®å½“ãŸã‚Šåˆ¤å®šï¼ˆæ¨ªÂ±50ã€ä¸‹-50ã€ä¸Š+130ï¼‰
     bool hitX = player.pos.x + 50 > minPos.x && player.pos.x - 50 < maxPos.x;
     bool hitY = player.pos.y + 130 > minPos.y && player.pos.y - 50 < maxPos.y;
     bool hitZ = player.pos.z + 50 > minPos.z && player.pos.z - 50 < maxPos.z;
 
     if (hitX && hitY && hitZ)
     {
-        //•Ç‚ª“®‚¢‚Ä‚¢‚é•ûŒü‚Ö‰Ÿ‚µo‚·
-        if (direction > 0)
+        //--------------------------------------------------
+        // Xæ–¹å‘ã¨Zæ–¹å‘ã€ãã‚Œãã‚Œã©ã‚Œãã‚‰ã„ã‚ã‚Šè¾¼ã‚“ã§ã„ã‚‹ã‹èª¿ã¹ã‚‹
+        // ã‚ã‚Šè¾¼ã¿ãŒå°ã•ã„æ–¹å‘ãŒã€Œå½“ãŸã£ãŸé¢ã€ãªã®ã§ã€
+        // ãã¡ã‚‰ã¸æŠ¼ã—æˆ»ã™ã¨ãƒ¯ãƒ¼ãƒ—ã—ãªã„
+        //--------------------------------------------------
+        float overlapX =
+            (player.pos.x + 50 < maxPos.x ? player.pos.x + 50 : maxPos.x) -
+            (player.pos.x - 50 > minPos.x ? player.pos.x - 50 : minPos.x);
+
+        float overlapZ =
+            (player.pos.z + 50 < maxPos.z ? player.pos.z + 50 : maxPos.z) -
+            (player.pos.z - 50 > minPos.z ? player.pos.z - 50 : minPos.z);
+
+        if (overlapX < overlapZ)
         {
-            player.pos.x = maxPos.x + 50;
+            //å·¦å³ã®é¢ã«å½“ãŸã£ãŸã®ã§ã€è¿‘ã„æ–¹ã®å·¦å³ã¸æŠ¼ã—å‡ºã™
+            if (player.pos.x < center.x)
+            {
+                player.pos.x = minPos.x - 50;
+            }
+            else
+            {
+                player.pos.x = maxPos.x + 50;
+            }
         }
         else
         {
-            player.pos.x = minPos.x - 50;
+            //å‰å¾Œã®é¢ã«å½“ãŸã£ãŸã®ã§ã€è¿‘ã„æ–¹ã®å‰å¾Œã¸æŠ¼ã—æˆ»ã™
+            if (player.pos.z < center.z)
+            {
+                player.pos.z = minPos.z - 50;
+            }
+            else
+            {
+                player.pos.z = maxPos.z + 50;
+            }
         }
     }
 }
