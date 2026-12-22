@@ -136,6 +136,11 @@ void Stage::Initialize()
     movingWallNum = 0;
     movingPlatformNum = 0;
 
+    AddMovingWall(0, 800, -3050, 250, 2.5f);
+    AddMovingPlatform(0, 900, -4250, 200, 200, 250, 2.0f);
+    AddMovingWall(650, 1700, -6600, 200, 2.5f);
+    AddMovingPlatform(0, 1800, -7100, 200, 200, 200, 2.0f);
+
     //スタートと序盤（まっすぐ奥へ進みながら登る）
     AddBlock(0, -50, 0, 400, 400);          //スタート
     AddBlock(0, 100, -500, 300, 300);

@@ -441,41 +441,11 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //（これがないと足場の上でジャンプできない）
         Block* platformBlock = movingPlatform.GetBlock();
 
-        //体の幅（±50）まで含めて判定する
-        //（中心だけで見ると、端に立ったときに落ちてしまう）
-        if (player.pos.x + 50 > platformBlock->minPos.x &&
-            player.pos.x - 50 < platformBlock->maxPos.x &&
-            player.pos.z + 50 > platformBlock->minPos.z &&
-            player.pos.z - 50 < platformBlock->maxPos.z &&
-            player.pos.y > platformBlock->maxPos.y + 40 &&
-            player.pos.y < platformBlock->maxPos.y + 60)
-        {
-            player.pos.y = platformBlock->maxPos.y + 50;
-            player.onBlock = true;
-
-            //重力でたまった落下の力をリセットする
-            //（これがないと、乗っている間に落下速度が増え続けて、少ししたら足場をすり抜けて落ちてしまう）
-            player.jumpPower = 0.0f;
-            player.isJump = false;
-        }
+        stage.CheckPlatformLanding(player, oldY);
 
         //動く足場2にも着地できるようにする
         player.CheckLanding(movingPlatform2.GetBlock(), 1, oldY);
 
-        //動く足場2の上に立っていたら、接地状態にする
-        Block* platformBlock2 = movingPlatform2.GetBlock();
-        if (player.pos.x + 50 > platformBlock2->minPos.x &&
-            player.pos.x - 50 < platformBlock2->maxPos.x &&
-            player.pos.z + 50 > platformBlock2->minPos.z &&
-            player.pos.z - 50 < platformBlock2->maxPos.z &&
-            player.pos.y > platformBlock2->maxPos.y + 40 &&
-            player.pos.y < platformBlock2->maxPos.y + 60)
-        {
-            player.pos.y = platformBlock2->maxPos.y + 50;
-            player.onBlock = true;
-            player.jumpPower = 0.0f;
-            player.isJump = false;
-        }
 
         //ブロックの上に立っている判定。
         //ブロックの上に乗ってもすり抜けない
