@@ -35,9 +35,106 @@ void Stage::AddCheckpoint(float centerX, float topY, float centerZ,
     blocks[blockNum - 1].isCheckpoint = true;
 }
 
+//==================================================
+// 動く壁を1行で置く
+// 例: AddMovingWall(0, 800, -3050, 250, 2.5f);
+//==================================================
+void Stage::AddMovingWall(float x, float y, float z, float rangeX, float speed)
+{
+    if (movingWallNum >= GIMMICK_MAX)
+    {
+        return;
+    }
+    movingWalls[movingWallNum].Initialize(VGet(x, y, z), rangeX, speed);
+    movingWallNum++;
+}
+
+//==================================================
+// 動く足場を1行で置く
+// 例: AddMovingPlatform(0, 900, -4250, 200, 200, 250, 2.0f);
+// 上面の高さがyになる（AddBlockと同じ感覚）
+//==================================================
+void Stage::AddMovingPlatform(float x, float y, float z,
+    float sizeX, float sizeZ, float rangeX, float speed)
+{
+    if (movingPlatformNum >= GIMMICK_MAX)
+    {
+        return;
+    }
+    movingPlatforms[movingPlatformNum].Initialize(
+        VGet(x - sizeX / 2, y - 100, z - sizeZ / 2), //最小座標（厚さ100）
+        VGet(x + sizeX / 2, y, z + sizeZ / 2),       //最大座標（上面はy）
+        rangeX,
+        speed
+    );
+    movingPlatformNum++;
+}
+
+//==================================================
+// 動く壁と動く足場をまとめて更新する
+//==================================================
+void Stage::UpdateGimmicks(float deltaScale, Player& player)
+{
+    for (int i = 0; i < movingWallNum; i++)
+    {
+        movingWalls[i].Update(deltaScale);
+        movingWalls[i].PushPlayer(player);
+    }
+    for (int i = 0; i < movingPlatformNum; i++)
+    {
+        movingPlatforms[i].Update(deltaScale, player);
+    }
+}
+
+//==================================================
+// 動く壁と動く足場をまとめて描く
+//==================================================
+void Stage::DrawGimmicks()
+{
+    for (int i = 0; i < movingWallNum; i++)
+    {
+        movingWalls[i].Draw();
+    }
+    for (int i = 0; i < movingPlatformNum; i++)
+    {
+        movingPlatforms[i].Draw();
+    }
+}
+
+//==================================================
+// 動く足場への着地判定をまとめてやる
+//==================================================
+void Stage::CheckPlatformLanding(Player& player, float oldY)
+{
+    for (int i = 0; i < movingPlatformNum; i++)
+    {
+        player.CheckLanding(movingPlatforms[i].GetBlock(), 1, oldY);
+
+        //足場の上に立っていたら、接地状態にする
+        //（体の幅±50まで含めて判定する）
+        Block* platformBlock = movingPlatforms[i].GetBlock();
+        if (player.pos.x + 50 > platformBlock->minPos.x &&
+            player.pos.x - 50 < platformBlock->maxPos.x &&
+            player.pos.z + 50 > platformBlock->minPos.z &&
+            player.pos.z - 50 < platformBlock->maxPos.z &&
+            player.pos.y > platformBlock->maxPos.y + 40 &&
+            player.pos.y < platformBlock->maxPos.y + 60)
+        {
+            player.pos.y = platformBlock->maxPos.y + 50;
+            player.onBlock = true;
+
+            //重力でたまった落下の力をリセットする
+            player.jumpPower = 0.0f;
+            player.isJump = false;
+        }
+    }
+}
+
 void Stage::Initialize()
 {
     blockNum = 0;
+    movingWallNum = 0;
+    movingPlatformNum = 0;
 
     //スタートと序盤（まっすぐ奥へ進みながら登る）
     AddBlock(0, -50, 0, 400, 400);          //スタート

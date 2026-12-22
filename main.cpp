@@ -584,8 +584,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             checkpointMessageTimer -= deltaScale;
         }
 
-        //動く壁を更新する（deltaScaleを渡す）
-        movingWall.Update(deltaScale);
+        //動く壁と動く足場をまとめて更新する
+        stage.UpdateGimmicks(deltaScale, player);
 
         //延長区間のギミックを更新する
         movingPlatform2.Update(deltaScale, player);
