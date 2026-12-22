@@ -65,43 +65,6 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     Stage stage;
     stage.Initialize();
 
-    //動く壁
-    MovingWall movingWall;
-    movingWall.Initialize(VGet(0, 800, -3050), 250, 2.5f);
-
-    //==================================================
-    // 動く足場を作る
-    // 一本橋の後のチェックポイント（高さ800）の次に置く
-    // 左右に往復するので、乗って右へ運ばれてから
-    // 高さ1000の足場へ跳ぶ
-    //==================================================
-    MovingPlatform movingPlatform;
-    movingPlatform.Initialize(
-        VGet(-100, 800, -4350), //足場の最小座標
-        VGet(100, 900, -4150),  //足場の最大座標（上面は高さ900）
-        250,                    //左右に動く範囲（中心Xが-250から250まで）
-        2.0f                    //速さ
-    );
-
-    //==================================================
-    // 動く足場2（延長区間・高さ1800）
-    // 左右に往復する。乗って運ばれて次の足場へ
-    //==================================================
-    MovingPlatform movingPlatform2;
-    movingPlatform2.Initialize(
-        VGet(-100, 1700, -7200), //足場の最小座標
-        VGet(100, 1800, -7000),  //足場の最大座標（上面は高さ1800）
-        200,                     //左右に動く範囲
-        2.0f                     //速さ
-    );
-
-    //==================================================
-    // 動く壁2（延長区間・高さ2300の足場）
-    // 左右に動いて、乗っているプレイヤーを押し出す
-    //==================================================
-    MovingWall movingWall2;
-    movingWall2.Initialize(VGet(650, 1700, -6600), 200, 2.5f);
-
     //今までのコードがそのまま使えるように名前を合わせておく
     Block* blocks = stage.GetBlocks();
     int BLOCK_NUM = stage.GetBlockNum();
@@ -433,19 +396,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             oldY
         );
 
-        //動く足場にも着地できるようにする
-        //（足場はblocksの配列に入っていないので、別に判定する）
-        player.CheckLanding(movingPlatform.GetBlock(), 1, oldY);
-
-        //動く足場の上に立っていたら、接地状態にする
-        //（これがないと足場の上でジャンプできない）
-        Block* platformBlock = movingPlatform.GetBlock();
-
         stage.CheckPlatformLanding(player, oldY);
-
-        //動く足場2にも着地できるようにする
-        player.CheckLanding(movingPlatform2.GetBlock(), 1, oldY);
-
 
         //ブロックの上に立っている判定。
         //ブロックの上に乗ってもすり抜けない
@@ -557,11 +508,6 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //動く壁と動く足場をまとめて更新する
         stage.UpdateGimmicks(deltaScale, player);
 
-        //延長区間のギミックを更新する
-        movingPlatform2.Update(deltaScale, player);
-        movingWall2.Update(deltaScale);
-        movingWall2.PushPlayer(player);
-
         //歩いている間、一定間隔で足音を鳴らす
         //WASDのどれかを押していて、足場の上にいるときだけ
         if ((CheckHitKey(KEY_INPUT_W) || CheckHitKey(KEY_INPUT_A) ||
@@ -581,11 +527,6 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         {
             stepTimer = 0.0f;
         }
-
-        //動く足場を更新する（乗っているプレイヤーも一緒に運ぶ）
-        movingPlatform.Update(deltaScale, player);
-
-        movingWall.PushPlayer(player);
 
         //Spaceキーが押された瞬間だけジャンプする
         static bool oldSpace = false;
@@ -622,15 +563,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         //アニメーションを進める（deltaScaleを渡す）
         player.UpdateAnimation(deltaScale);
 
-        //動く壁
-        movingWall.Draw();
-
-        //延長区間のギミックを描く
-        movingPlatform2.Draw();
-        movingWall2.Draw();
-
-        //動く足場を描く
-        movingPlatform.Draw();
+        //ステージギミック
+        stage.DrawGimmicks();
 
         //プレイヤーを描画
         player.Draw();
